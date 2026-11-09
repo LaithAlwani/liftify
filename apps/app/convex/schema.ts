@@ -20,39 +20,6 @@ export default defineSchema({
     weeklyGoal: v.optional(v.number()), // target workouts per week
     restSeconds: v.optional(v.number()), // default rest timer length
     bodyWeight: v.optional(v.number()), // for bodyweight-load math (in `units`)
-    lastExerciseReminderDay: v.optional(v.number()), // dayKey of last daily nudge
-    timeZone: v.optional(v.string()), // IANA zone, e.g. "America/New_York" (DST-correct)
-    tzOffset: v.optional(v.number()), // legacy fallback: minutes (Date.getTimezoneOffset)
-    reminderHour: v.optional(v.number()), // local hour 0-23 for reminders
-    // Reminder toggles (undefined = on by default).
-    remindExercise: v.optional(v.boolean()),
-    remindWeighIn: v.optional(v.boolean()),
-    remindRest: v.optional(v.boolean()),
-
-    // The user's personal weight room — which equipment they have on hand.
-    // User-facing keys (e.g. "barbell", "dumbbell"); bodyweight is always
-    // available. Set during onboarding, editable in settings. Powers the
-    // starter-day generator and could later filter the exercise picker.
-    equipment: v.optional(v.array(v.string())),
-
-    lastWeighInWeek: v.optional(v.number()), // weekKey we last handled the weigh-in reminder
-
-    onboardedAt: v.optional(v.number()), // epoch ms; set only when the user FINISHES the welcome flow
-    onboardingSkippedAt: v.optional(v.number()), // epoch ms; set when they tap "Skip for now" instead
-
-    // Admin access. Absent = normal user. Gate every admin function on this.
-    role: v.optional(v.union(v.literal("admin"), v.literal("user"))),
-
-    // Training focus — powers goal-based gear recommendations.
-    fitnessGoal: v.optional(
-      v.union(
-        v.literal("build-muscle"),
-        v.literal("cardio"),
-        v.literal("home-workout"),
-        v.literal("recovery"),
-        v.literal("general"),
-      ),
-    ),
 
     createdAt: v.number(),
   }).index("by_clerk_id", ["clerkId"]),
@@ -152,77 +119,4 @@ export default defineSchema({
       }),
     ),
   }).index("by_user_date", ["userId", "date"]),
-
-  notifications: defineTable({
-    userId: v.id("users"),
-    type: v.string(), // e.g. "body_weight_reminder"
-    title: v.string(),
-    body: v.string(),
-    url: v.optional(v.string()), // where tapping it goes (defaults to "/")
-    weekKey: v.optional(v.number()), // dedupe one-per-week reminders
-    createdAt: v.number(),
-    readAt: v.optional(v.number()),
-  }).index("by_user", ["userId"]),
-
-  pushSubscriptions: defineTable({
-    userId: v.id("users"),
-    endpoint: v.string(),
-    p256dh: v.string(),
-    auth: v.string(),
-    createdAt: v.number(),
-  })
-    .index("by_user", ["userId"])
-    .index("by_endpoint", ["endpoint"]),
-
-  // Admin-managed gear catalog that drives the Gear page + recommendations.
-  // Field mapping to the product spec: title=name, blurb=description,
-  // url=affiliateUrl, asin=Amazon id. `active` is the deploy toggle.
-  affiliateLinks: defineTable({
-    title: v.string(),
-    category: v.string(),
-    subcategory: v.optional(v.string()),
-    blurb: v.optional(v.string()),
-    price: v.optional(v.string()),
-    currency: v.optional(v.string()), // e.g. "CAD" (default at read time)
-    image: v.optional(v.string()),
-    asin: v.optional(v.string()), // Amazon ASIN — tag appended at link time
-    url: v.optional(v.string()), // full-URL override (used as-is)
-    retailer: v.optional(v.string()), // "amazon" (default); abstraction for later
-    tags: v.optional(v.array(v.string())), // recommendation match tags
-    priority: v.optional(v.number()), // 0-5 recommendation boost
-    active: v.boolean(),
-    sortOrder: v.number(),
-    clickCount: v.number(),
-    createdAt: v.number(),
-  })
-    .index("by_active_sort", ["active", "sortOrder"])
-    .index("by_category", ["category"]),
-
-  // One row per outbound affiliate click — powers the performance + CTR charts.
-  clickEvents: defineTable({
-    linkId: v.id("affiliateLinks"),
-    at: v.number(),
-    userId: v.optional(v.id("users")),
-    source: v.optional(v.string()), // gear_page | workout_complete | exercise | goal | home
-    workoutId: v.optional(v.id("workouts")),
-    exerciseName: v.optional(v.string()),
-  })
-    .index("by_link_at", ["linkId", "at"])
-    .index("by_user", ["userId"]),
-
-  // One row per recommendation actually shown to the user (visible on screen).
-  // Paired with clickEvents to compute CTR.
-  impressionEvents: defineTable({
-    linkId: v.id("affiliateLinks"),
-    at: v.number(),
-    userId: v.optional(v.id("users")),
-    source: v.optional(v.string()),
-  }).index("by_link_at", ["linkId", "at"]),
-
-  // Singleton app config (one row) — currently the site-wide announcement banner.
-  config: defineTable({
-    bannerText: v.optional(v.string()),
-    bannerActive: v.boolean(),
-    updatedAt: v.number(),
-  }),
 });

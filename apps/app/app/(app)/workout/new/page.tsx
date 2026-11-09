@@ -40,7 +40,6 @@ import {
 } from "@/lib/prs";
 import { useRest } from "@/components/rest-timer";
 import { Celebration } from "@/components/pr-celebration";
-import { GearRecommendations } from "@/components/gear/gear-recommendations";
 import { Card } from "@/components/ui/card";
 
 type SetRow = { id: string; reps: string; weight: string; done?: boolean };
@@ -165,7 +164,7 @@ function LogWorkout() {
   const [timer, setTimer] = useState<SessionTimer | null>(null);
   const [tick, setTick] = useState(0);
   // Non-edit finish drops into an in-page completion screen instead of
-  // redirecting home. Holds the new workout id (for gear context), or "done"
+  // redirecting home. Holds the new workout id or "done"
   // if the create somehow returned no id.
   const [completed, setCompleted] = useState<Id<"workouts"> | null | "done">(
     null,
@@ -743,7 +742,7 @@ function LogWorkout() {
   const addedNames = new Set(entries.map((entry) => entry.name));
 
   // Finished a brand-new workout: show the celebratory completion screen with
-  // a session summary + contextual gear, instead of the logging UI.
+  // a session summary, instead of the logging UI.
   if (completed) {
     const stats = completedStats ?? {
       exercises: exerciseCount,
@@ -793,13 +792,6 @@ function LogWorkout() {
               </div>
             </div>
           </Card>
-
-          <GearRecommendations
-            source="workout_complete"
-            workoutId={typeof completed === "string" ? undefined : completed}
-            limit={3}
-            title="Recommended gear"
-          />
 
           <Button
             variant="display"

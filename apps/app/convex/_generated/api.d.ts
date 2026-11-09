@@ -8,20 +8,11 @@
  * @module
  */
 
-import type * as admin from "../admin.js";
-import type * as affiliate from "../affiliate.js";
 import type * as bodyEntries from "../bodyEntries.js";
 import type * as checkins from "../checkins.js";
-import type * as config from "../config.js";
-import type * as crons from "../crons.js";
 import type * as exercises from "../exercises.js";
 import type * as exercisesSeed from "../exercisesSeed.js";
-import type * as http from "../http.js";
 import type * as model from "../model.js";
-import type * as notifications from "../notifications.js";
-import type * as presets from "../presets.js";
-import type * as push from "../push.js";
-import type * as pushSender from "../pushSender.js";
 import type * as templates from "../templates.js";
 import type * as users from "../users.js";
 import type * as workouts from "../workouts.js";
@@ -33,20 +24,11 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
-  admin: typeof admin;
-  affiliate: typeof affiliate;
   bodyEntries: typeof bodyEntries;
   checkins: typeof checkins;
-  config: typeof config;
-  crons: typeof crons;
   exercises: typeof exercises;
   exercisesSeed: typeof exercisesSeed;
-  http: typeof http;
   model: typeof model;
-  notifications: typeof notifications;
-  presets: typeof presets;
-  push: typeof push;
-  pushSender: typeof pushSender;
   templates: typeof templates;
   users: typeof users;
   workouts: typeof workouts;

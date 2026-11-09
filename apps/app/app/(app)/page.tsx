@@ -12,7 +12,6 @@ import {
   ChartBar,
   Play,
   Plus,
-  X,
 } from "@phosphor-icons/react";
 import { kindByLibrary, workoutVolume } from "@/lib/prs";
 import { computeStreak } from "@/lib/streak";
@@ -23,11 +22,8 @@ import { ProgressRing } from "@/components/ui/progress-ring";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { BodyDiagram } from "@/components/body-diagram";
-import { Onboarding } from "@/components/onboarding";
-import { InstallPrompt } from "@/components/install-prompt";
 import { HorizontalScroller } from "@/components/ui/horizontal-scroller";
 
 const DEFAULT_WEEKLY_GOAL = 4; // target workouts per week (until the user sets one)
@@ -53,10 +49,7 @@ export default function HomePage() {
   const latestBody = useQuery(api.bodyEntries.latest, {});
   const checkins = useQuery(api.checkins.listForUser, {});
   const logCheckin = useMutation(api.checkins.create);
-  const pushEnabled = useQuery(api.push.pushEnabled);
   const [recoveryNote, setRecoveryNote] = useState<string | null>(null);
-  // Set when the user re-opens the welcome flow from the "finish setup" reminder.
-  const [resumeSetup, setResumeSetup] = useState(false);
 
   const [hasDraft, setHasDraft] = useState(false);
   useEffect(() => {
@@ -144,36 +137,8 @@ export default function HomePage() {
   // and their workouts have loaded.
   if (!me || workouts === undefined) return <HomeSkeleton />;
 
-  // Onboarding is gated purely by server flags now — NOT by whether they have
-  // workouts — so deleting sessions never re-triggers the wizard.
-  const onboardingCompleted = !!me.onboardedAt;
-  const onboardingSkipped = !onboardingCompleted && !!me.onboardingSkippedAt;
-  const neverOnboarded = !onboardingCompleted && !me.onboardingSkippedAt;
-  const showOnboardingWizard = neverOnboarded || resumeSetup;
-
-  // Reminders are on by default (undefined = on). If at least one is on but the
-  // user hasn't set up push, an installed PWA is what makes them actually land.
-  const remindersOn = me.remindExercise !== false || me.remindWeighIn !== false;
-
   return (
     <div className="container-page flex flex-col gap-6 py-8">
-      {showOnboardingWizard && (
-        <Onboarding
-          key={resumeSetup ? "resume" : "first-run"}
-          enabled
-          onClose={() => setResumeSetup(false)}
-          defaultUnits={me.units}
-          defaultGoal={me.weeklyGoal}
-        />
-      )}
-
-      {onboardingSkipped && !resumeSetup && (
-        <SetupReminder onResume={() => setResumeSetup(true)} />
-      )}
-
-      {/* Install nudge — only when it helps: reminders on but push not set up. */}
-      {remindersOn && !pushEnabled && <InstallPrompt dismissible />}
-
       {/* Greeting — desktop keeps the start button on the right. */}
       <PageHeader
         eyebrow="Welcome back"
@@ -523,39 +488,6 @@ export default function HomePage() {
           />
         )}
       </section>
-    </div>
-  );
-}
-
-// Gentle nudge shown when the user SKIPPED the welcome flow — resumes the wizard
-// rather than forcing it. Hiding it only lasts the session; it returns next
-// visit until they actually finish setup.
-function SetupReminder({ onResume }: { onResume: () => void }) {
-  const [hidden, setHidden] = useState(false);
-  if (hidden) return null;
-
-  return (
-    <div className="flex items-center gap-3 rounded-card border border-accent/40 bg-accent/[0.06] p-4">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
-        <Barbell weight="fill" className="size-5" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="font-display text-sm font-extrabold">Finish setting up</p>
-        <p className="text-xs text-muted-foreground">
-          Pick your gym and a starter split for quick-start days.
-        </p>
-      </div>
-      <Button variant="display" size="sm" onClick={onResume}>
-        Finish
-      </Button>
-      <button
-        type="button"
-        onClick={() => setHidden(true)}
-        aria-label="Dismiss reminder"
-        className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <X weight="bold" className="size-4" />
-      </button>
     </div>
   );
 }

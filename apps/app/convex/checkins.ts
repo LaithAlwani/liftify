@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 
 import { mutation, query } from "./_generated/server";
-import { getCurrentUser, getOrCreateUser, requireAccess } from "./model";
+import { getCurrentUser, getOrCreateUser } from "./model";
 
 const checkinType = v.union(
   v.literal("rest"),
@@ -20,7 +20,6 @@ export const create = mutation({
   args: { type: checkinType },
   handler: async (ctx, { type }) => {
     const user = await getOrCreateUser(ctx);
-    requireAccess(user, Date.now());
     const today = startOfDay(Date.now());
     const existing = await ctx.db
       .query("checkins")

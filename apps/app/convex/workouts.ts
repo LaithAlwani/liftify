@@ -5,7 +5,6 @@ import {
   getCurrentUser,
   getCurrentUserOrThrow,
   getOrCreateUser,
-  requireAccess,
 } from "./model";
 
 const setEntry = v.object({
@@ -53,7 +52,6 @@ export const create = mutation({
   },
   handler: async (ctx, { name, date, durationSec, exercises }) => {
     const user = await getOrCreateUser(ctx);
-    requireAccess(user, Date.now());
 
     const cleaned = cleanExercises(exercises);
     if (cleaned.length === 0) {

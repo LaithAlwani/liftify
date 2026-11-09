@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useClerk, SignOutButton } from "@clerk/nextjs";
@@ -12,12 +11,7 @@ import {
   WarningCircle,
   DownloadSimple,
   CaretLeft,
-  CaretRight,
-  ShieldCheck,
-  Check,
 } from "@phosphor-icons/react";
-import { PushToggle } from "@/components/push-toggle";
-import { InstallPrompt } from "@/components/install-prompt";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Modal } from "@/components/ui/modal";
@@ -25,10 +19,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import {
   Segmented,
   Stepper,
-  Switch,
   type SegmentOption,
 } from "@/components/ui/form-controls";
-import { EQUIPMENT_OPTIONS } from "@/lib/presets";
 
 // Shared style constants so the whole page is easy to re-theme in one place.
 // The card surface (radius + border + background) now comes from <Card>; these
@@ -69,34 +61,6 @@ function fmtRest(sec: number) {
   return s ? `${m}:${String(s).padStart(2, "0")}` : `${m} min`;
 }
 
-function fmtHour(h: number) {
-  const am = h < 12;
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${h12}:00 ${am ? "AM" : "PM"}`;
-}
-
-function ReminderRow({
-  title,
-  desc,
-  on,
-  onToggle,
-}: {
-  title: string;
-  desc: string;
-  on: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <div className={rowStyles}>
-      <div className="min-w-0">
-        <p className={rowLabelStyles}>{title}</p>
-        <p className={rowDescStyles}>{desc}</p>
-      </div>
-      <Switch on={on} onClick={onToggle} />
-    </div>
-  );
-}
-
 type FontSize = "sm" | "base" | "lg";
 const FONT_SIZES: { key: FontSize; label: string; px: string }[] = [
   { key: "sm", label: "Small", px: "14px" },
@@ -107,20 +71,6 @@ const FONT_SIZES: { key: FontSize; label: string; px: string }[] = [
 const UNIT_OPTIONS: SegmentOption<"lb" | "kg">[] = [
   { key: "lb", label: "LB" },
   { key: "kg", label: "KG" },
-];
-
-type FitnessGoal =
-  | "build-muscle"
-  | "cardio"
-  | "home-workout"
-  | "recovery"
-  | "general";
-const GOAL_OPTIONS: { key: FitnessGoal; label: string }[] = [
-  { key: "build-muscle", label: "Build muscle" },
-  { key: "cardio", label: "Cardio" },
-  { key: "home-workout", label: "Home workout" },
-  { key: "recovery", label: "Recovery" },
-  { key: "general", label: "General" },
 ];
 
 // Lightweight placeholder shown until the user's profile has loaded, so the
@@ -141,53 +91,16 @@ export default function SettingsPage() {
   const me = useQuery(api.users.me, {});
   const setUnits = useMutation(api.users.setUnits);
   const setPrefs = useMutation(api.users.setPreferences);
-  const saveEquipment = useMutation(api.users.setEquipment);
   const deleteData = useMutation(api.users.deleteAccount);
   const convex = useConvex();
   const { user } = useUser();
   const { signOut } = useClerk();
-  const isAdmin = useQuery(api.admin.isAdmin);
 
   const [exporting, setExporting] = useState<"workouts" | "body" | null>(null);
 
   // Training prefs — seeded from the server, updated optimistically.
   const [goal, setGoal] = useState(4);
   const [rest, setRest] = useState(90);
-  const [fitnessGoal, setFitnessGoal] = useState<FitnessGoal>("general");
-  useEffect(() => {
-    if (me?.fitnessGoal) setFitnessGoal(me.fitnessGoal);
-  }, [me?.fitnessGoal]);
-  function changeFitnessGoal(v: FitnessGoal) {
-    setFitnessGoal(v);
-    setPrefs({ fitnessGoal: v });
-  }
-  const [rem, setRem] = useState({
-    remindExercise: true,
-    remindWeighIn: true,
-    remindRest: true,
-  });
-  const [reminderHour, setReminderHour] = useState(18);
-  useEffect(() => {
-    if (me?.reminderHour !== undefined) setReminderHour(me.reminderHour);
-  }, [me?.reminderHour]);
-  function changeReminderHour(h: number) {
-    const v = ((h % 24) + 24) % 24;
-    setReminderHour(v);
-    setPrefs({ reminderHour: v });
-  }
-  useEffect(() => {
-    if (!me) return;
-    setRem({
-      remindExercise: me.remindExercise !== false,
-      remindWeighIn: me.remindWeighIn !== false,
-      remindRest: me.remindRest !== false,
-    });
-  }, [me]);
-  function toggleReminder(key: keyof typeof rem) {
-    const v = !rem[key];
-    setRem((r) => ({ ...r, [key]: v }));
-    setPrefs({ [key]: v });
-  }
   useEffect(() => {
     if (me?.weeklyGoal) setGoal(me.weeklyGoal);
   }, [me?.weeklyGoal]);
@@ -203,21 +116,6 @@ export default function SettingsPage() {
     const v = Math.min(600, Math.max(15, n));
     setRest(v);
     setPrefs({ restSeconds: v });
-  }
-
-  // The user's weight room — seeded from the server, saved on each toggle.
-  const [equipmentKeys, setEquipmentKeys] = useState<Set<string>>(new Set());
-  useEffect(() => {
-    if (me?.equipment) setEquipmentKeys(new Set(me.equipment));
-  }, [me?.equipment]);
-  function toggleEquipment(key: string) {
-    setEquipmentKeys((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      saveEquipment({ equipment: [...next] });
-      return next;
-    });
   }
 
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -335,26 +233,6 @@ export default function SettingsPage() {
         <PageHeader eyebrow="Preferences" title="Settings" className="flex-1" />
       </div>
 
-      {/* Admin portal — only rendered for admins. The primary entry point on
-          mobile (the desktop sidebar also has an Admin link). */}
-      {isAdmin && (
-        <Link
-          href="/admin"
-          className="flex items-center gap-3 rounded-card border border-accent/40 bg-accent/[0.06] p-4 transition-colors hover:bg-accent/10"
-        >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
-            <ShieldCheck weight="fill" className="size-5" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="font-display text-sm font-extrabold">Admin portal</p>
-            <p className="text-xs text-muted-foreground">
-              Insights, affiliate links, users &amp; broadcasts.
-            </p>
-          </div>
-          <CaretRight weight="bold" className="size-4 text-muted-foreground" />
-        </Link>
-      )}
-
       {/* Units */}
       <Card className={cardBodyStyles}>
         <h3 className={cardTitleStyles}>Units</h3>
@@ -373,46 +251,6 @@ export default function SettingsPage() {
         </div>
       </Card>
 
-      {/* Weight room — which equipment the user has, powers starter days. */}
-      <Card className={cardBodyStyles}>
-        <div>
-          <h3 className={cardTitleStyles}>Your weight room</h3>
-          <p className={rowDescStyles}>
-            What you have to train with. Bodyweight moves are always included.
-          </p>
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          {EQUIPMENT_OPTIONS.map((option) => {
-            const selected = equipmentKeys.has(option.key);
-            const base =
-              "flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-3 text-left text-sm font-medium transition-colors";
-            const state = selected
-              ? "border-accent bg-accent/10 text-foreground"
-              : "border-border bg-surface-3 text-muted-foreground hover:text-foreground";
-            return (
-              <button
-                key={option.key}
-                type="button"
-                onClick={() => toggleEquipment(option.key)}
-                aria-pressed={selected}
-                className={`${base} ${state}`}
-              >
-                <span className="truncate">{option.label}</span>
-                <span
-                  className={`flex size-5 shrink-0 items-center justify-center rounded-full border ${
-                    selected
-                      ? "border-accent bg-accent text-accent-foreground"
-                      : "border-border-strong"
-                  }`}
-                >
-                  {selected && <Check weight="bold" className="size-3" />}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </Card>
-
       {/* Text size */}
       <Card className={cardBodyStyles}>
         <h3 className={cardTitleStyles}>Text size</h3>
@@ -422,33 +260,6 @@ export default function SettingsPage() {
       {/* Training */}
       <Card className={cardBodyStyles}>
         <h3 className={cardTitleStyles}>Training</h3>
-        <div>
-          <div className="min-w-0">
-            <p className={rowLabelStyles}>Fitness goal</p>
-            <p className={rowDescStyles}>We tailor gear &amp; tips to it.</p>
-          </div>
-          <div className="mt-2.5 flex flex-wrap gap-2">
-            {GOAL_OPTIONS.map((option) => {
-              const selected = fitnessGoal === option.key;
-              const base =
-                "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors";
-              const state = selected
-                ? "border-accent bg-accent/10 text-foreground"
-                : "border-border bg-surface-3 text-muted-foreground hover:text-foreground";
-              return (
-                <button
-                  key={option.key}
-                  type="button"
-                  onClick={() => changeFitnessGoal(option.key)}
-                  aria-pressed={selected}
-                  className={`${base} ${state}`}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
         <div className={rowStyles}>
           <div className="min-w-0">
             <p className={rowLabelStyles}>Weekly goal</p>
@@ -474,46 +285,6 @@ export default function SettingsPage() {
           />
         </div>
       </Card>
-
-      {/* Reminders */}
-      <Card className={cardBodyStyles}>
-        <h3 className={cardTitleStyles}>Reminders</h3>
-        <div className={rowStyles}>
-          <div className="min-w-0">
-            <p className={rowLabelStyles}>Reminder time</p>
-            <p className={rowDescStyles}>Daily &amp; weekly, your local time.</p>
-          </div>
-          <Stepper
-            value={fmtHour(reminderHour)}
-            onDec={() => changeReminderHour(reminderHour - 1)}
-            onInc={() => changeReminderHour(reminderHour + 1)}
-          />
-        </div>
-        <ReminderRow
-          title="Daily exercise"
-          desc="A nudge to train if you've been inactive today."
-          on={rem.remindExercise}
-          onToggle={() => toggleReminder("remindExercise")}
-        />
-        <ReminderRow
-          title="Weekly weigh-in"
-          desc="A Monday reminder to log your body weight."
-          on={rem.remindWeighIn}
-          onToggle={() => toggleReminder("remindWeighIn")}
-        />
-        <ReminderRow
-          title="Rest timer done"
-          desc="Push when your rest timer reaches zero."
-          on={rem.remindRest}
-          onToggle={() => toggleReminder("remindRest")}
-        />
-      </Card>
-
-      {/* Install nudge — reminders only reach a closed app once installed. */}
-      <InstallPrompt />
-
-      {/* Push reminders (device-level opt-in) */}
-      <PushToggle />
 
       {/* Export data */}
       <Card className={cardBodyStyles}>

@@ -8,7 +8,7 @@
 
 **Mission:** **Liftify** — a mobile-first **web PWA** for fast **weightlifting** tracking with manual body-weight/measurement tracking. The whole product is deliberately tiny: *"Track workouts fast and see progress over time."* Bar for shippable = a new user logs their first workout in **under 30 seconds**, zero onboarding.
 
-**Monetization:** **Free for now** — no subscription, no paywall, no Stripe. Every authenticated user has full access. Passive monetization only: a **Donate** link (Ko-fi) and a **Shop** page (Amazon Associates affiliate). A **paid "Liftify AI" tier is a future phase** (AI suggestions / NL logging / insights) — that's when billing gets wired. Do **not** build billing or gate features behind a subscription yet. See `PLAN.md` §5.
+**Monetization:** **Free for now** — no subscription, no paywall, no Stripe. Every authenticated user has full access. Passive monetization is only a **Donate** link (Ko-fi). A **paid "Liftify AI" tier is a future phase** — that is when billing gets wired. Do **not** build billing, affiliate/shop pages, or gate features behind a subscription yet. See `PLAN.md` §5.
 
 > **History:** this repo began as an Expo / React Native monorepo with Duolingo-style gamification (XP, levels, achievements, quests). That app was **abandoned and replaced** by this Next.js web PWA. Gamification is **removed**. If you find references to Expo, NativeWind, `apps/mobile`, XP, or subscriptions, they are stale — treat them as bugs/cleanup, not as the design.
 
@@ -25,7 +25,7 @@ Both live in one npm-workspaces monorepo (GitHub `fitness-tracker`). See the roo
 - **Tailwind v4** — tokens via `@theme inline` in `app/globals.css`; **no `tailwind.config.*`**. Shared `.container-page` helper.
 - **Clerk** auth via `@clerk/nextjs` (`ClerkProvider` in the root layout).
 - **Convex** database via `convex/react` + `ConvexProviderWithClerk`.
-- **Web Push** (VAPID) + a minimal online-first **service worker** (`public/sw.js`).
+- A minimal online-first **service worker** (`public/sw.js`) for install + fast loads. **No push notifications.**
 - **@phosphor-icons/react** for icons. **Geist / Geist Mono** via `next/font/google`.
 - **Plain npm workspaces** — this app is the `apps/app` workspace in the monorepo. No Turborepo. `npm install` runs once at the repo root and hoists a single `node_modules`.
 
@@ -35,21 +35,23 @@ Both live in one npm-workspaces monorepo (GitHub `fitness-tracker`). See the roo
 apps/app/                        the PWA workspace (this package)
 ├── app/                         App Router routes
 │   ├── (auth)/                  sign-in, sign-up, sso-callback (custom Clerk forms)
-│   ├── (app)/                   home, workout/new, workout/[id], history, progress, body, shop, settings
+│   ├── (app)/                   home, workout/new, workout/[id], history, progress, body, templates, settings
 │   ├── api/                     route handlers (e.g. delete-account)
 │   ├── layout.tsx               ClerkProvider + Providers + service-worker registration
 │   ├── providers.tsx            ConvexProviderWithClerk
 │   └── manifest.ts              PWA manifest
-├── components/                  ui/ + app-shell, rest-timer, notification-bell, onboarding,
-│                                plate-calculator, body-diagram, push-toggle, auth/, …
-├── lib/                         helpers: streak.ts, prs.ts, shop.ts, clerk-errors.ts
+├── components/                  ui/ + app-shell, rest-timer, plate-calculator,
+│                                body-diagram, exercise-picker, auth/, …
+├── lib/                         helpers: streak.ts, prs.ts, date.ts, clerk-errors.ts
 ├── convex/                      Convex backend (8 tables; see schema.ts) + its own tsconfig.json
 ├── public/                      sw.js, icons, logo
 ├── proxy.ts                     Clerk middleware (Next 16 renamed middleware → proxy)
 └── package.json · tsconfig.json · next.config.ts · PLAN.md · DEPLOY.md
 ```
 
-### Backend (Convex) — 8 tables, free app
+### Backend (Convex) — 5 tables, free app
+
+`users` (profile + units/weeklyGoal/restSeconds/bodyWeight, **no billing fields**), `exercises` (seeded read-only library, enriched from the public-domain **Free Exercise DB**), `workouts` (per-set `{reps, weight}` arrays + `durationSec`), `templates` (reusable quick-start "days", **capped at 5 per user**), `checkins` (rest/cardio/stretching recovery — feeds streaks), `bodyEntries` (weight + optional measurements). There is no `http.ts`, no crons, no admin role.
 
 `users` (profile + reminder prefs, **no billing fields**), `exercises` (seeded read-only library, enriched from the public-domain **Free Exercise DB** — muscles, equipment, instructions, images), `workouts` (per-set `{reps, weight}` arrays + `durationSec`), `templates` (reusable quick-start "days" — same embedded exercise shape as workouts, **capped at 5 per user**), `checkins` (rest/cardio/stretching active-recovery — feeds streaks), `bodyEntries` (weight + optional measurements), `notifications` (in-app), `pushSubscriptions` (Web Push). `convex/http.ts` is an **empty router** — a placeholder for a future Stripe webhook; there is none today.
 
@@ -62,7 +64,7 @@ apps/app/                        the PWA workspace (this package)
 
 - **Imports**: Convex API via `import { api } from "@/convex/_generated/api"`; types via `@/convex/_generated/dataModel`. The `@/*` alias maps to this app's root (`apps/app`), set by `apps/app/tsconfig.json`.
 - **Auth gate**: `proxy.ts` at the repo root runs Clerk's `clerkMiddleware()` (**Next 16 renamed `middleware` → `proxy`**), protecting everything except `/sign-in`, `/sign-up`, `/sso-callback`. Custom auth screens (`app/(auth)/`) use `useSignIn`/`useSignUp` with Google OAuth + email-code verification. `AppShell` calls `users.getOrCreateCurrentUser` on first authenticated load.
-- **Access is auth-only**: the app is free, so `users.accessState` just reports sign-in state. No subscription checks, no paywall redirects.
+- **Access is auth-only**: the app is free. No subscription checks, no paywall redirects.
 - **Styling**: Tailwind v4 utility classes driven by the `@theme inline` tokens in `globals.css`. Don't add a `tailwind.config.*`.
 - **Icons**: `@phosphor-icons/react`.
 
@@ -81,7 +83,8 @@ Run `npm run dev` and `npm run convex` in two terminals during development (or f
 
 ### Hard "don't"s (deferred, not forgotten)
 
-- **No billing / Stripe / paywall yet.** The app is free. Billing arrives with the paid AI tier (`PLAN.md` §5). Schema + `http.ts` are left forward-compatible for it.
+- **No billing / Stripe / paywall yet.** The app is free. Billing arrives with the paid AI tier (`PLAN.md` §5).
+- **Removed on purpose (simplification):** admin portal, affiliate shop/gear, push + in-app notifications, onboarding wizard, install prompt, starter-day presets. Don't reintroduce them without asking.
 - **No gamification.** XP/levels/achievements/quests were removed — don't reintroduce them.
 - **No HealthKit / Google Fit, no offline writes** in this version. (Workout **templates** now exist — reusable quick-start days, capped at 5 per user.)
 - **Don't delete `convex/_generated`** — it's committed so Vercel can build the app without a Convex codegen step.
@@ -89,7 +92,7 @@ Run `npm run dev` and `npm run convex` in two terminals during development (or f
 
 ### Environment variables
 
-One **`.env.local` in this app's folder** (`apps/app/.env.local`) serves both Next and the Convex CLI (run Convex commands from `apps/app`). App vars: `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `NEXT_PUBLIC_DONATE_URL`. The Convex CLI manages `CONVEX_DEPLOYMENT` / `CONVEX_URL` / `CONVEX_SITE_URL`. Convex deployment env (`npx convex env set`): `CLERK_JWT_ISSUER_DOMAIN` + VAPID keys. (Future Stripe keys live on Convex prod only — see `DEPLOY.md`.)
+One **`.env.local` in this app's folder** (`apps/app/.env.local`) serves both Next and the Convex CLI (run Convex commands from `apps/app`). App vars: `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_DONATE_URL`. The Convex CLI manages `CONVEX_DEPLOYMENT` / `CONVEX_URL` / `CONVEX_SITE_URL`. Convex deployment env (`npx convex env set`): `CLERK_JWT_ISSUER_DOMAIN`. (Future Stripe keys live on Convex prod only — see `DEPLOY.md`.)
 
 ### Gotchas (append as discovered)
 
@@ -320,7 +323,7 @@ Examples:
 components/ui/button.tsx
 components/app-shell.tsx
 lib/streak.ts
-lib/shop.ts
+lib/date.ts
 
 ---
 

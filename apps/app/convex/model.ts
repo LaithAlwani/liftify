@@ -51,22 +51,3 @@ export async function getOrCreateUser(
   if (!created) throw new Error("Failed to create user");
   return created;
 }
-
-// Liftify is free — everyone has full access.
-export function hasAccess(_user: Doc<"users">, _now: number): boolean {
-  return true;
-}
-
-export function requireAccess(_user: Doc<"users">, _now: number): void {
-  // Free app — nothing to gate.
-}
-
-// Admin gate — server-authoritative. Every admin query/mutation must call this
-// first. Throws unless the signed-in user's role is "admin".
-export async function requireAdmin(
-  ctx: QueryCtx | MutationCtx,
-): Promise<Doc<"users">> {
-  const user = await getCurrentUserOrThrow(ctx);
-  if (user.role !== "admin") throw new Error("Admin only");
-  return user;
-}

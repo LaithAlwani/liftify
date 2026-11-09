@@ -5,7 +5,6 @@ import {
   getCurrentUser,
   getCurrentUserOrThrow,
   getOrCreateUser,
-  requireAccess,
 } from "./model";
 
 // Most a single user can keep. Kept small on purpose — templates are quick-start
@@ -83,7 +82,6 @@ export const create = mutation({
   },
   handler: async (ctx, { name, exercises }) => {
     const user = await getOrCreateUser(ctx);
-    requireAccess(user, Date.now());
 
     // Enforce the per-user cap before inserting.
     const existing = await ctx.db

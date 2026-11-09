@@ -5,7 +5,6 @@ import {
   getCurrentUser,
   getCurrentUserOrThrow,
   getOrCreateUser,
-  requireAccess,
 } from "./model";
 
 const measurements = v.object({
@@ -60,7 +59,6 @@ export const create = mutation({
   },
   handler: async (ctx, { weight, date, notes, measurements: m }) => {
     const user = await getOrCreateUser(ctx);
-    requireAccess(user, Date.now());
     if (!(weight > 0)) throw new Error("Enter a valid weight");
 
     return await ctx.db.insert("bodyEntries", {
