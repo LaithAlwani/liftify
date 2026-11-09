@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -32,6 +33,7 @@ import {
   Timer,
   CaretDown,
   TrendUp,
+  Scales,
 } from "@phosphor-icons/react";
 import { StatCard } from "@/components/ui/stat-card";
 import { Heatmap } from "@/components/ui/heatmap";
@@ -177,7 +179,19 @@ export default function ProgressPage() {
 
   return (
     <div className="container-page flex flex-col gap-6 py-8">
-      <PageHeader eyebrow="Last 8 weeks" title="Progress" />
+      <PageHeader
+        eyebrow="Last 8 weeks"
+        title="Progress"
+        action={
+          <Link
+            href="/body"
+            className="mono-label flex items-center gap-2 rounded-full border border-border-strong px-4 py-2.5 text-label-lg text-bright transition-colors hover:bg-muted"
+          >
+            <Scales weight="bold" className="size-4" />
+            BODY
+          </Link>
+        }
+      />
 
       {workouts === undefined ? (
         <ProgressSkeleton />

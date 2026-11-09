@@ -9,9 +9,8 @@ import { api } from "@/convex/_generated/api";
 import {
   House,
   Barbell,
-  Scales,
   ChartLineUp,
-  Cards,
+  ClockCounterClockwise,
   Heart,
   type Icon,
 } from "@phosphor-icons/react";
@@ -21,23 +20,28 @@ const DONATE_URL =
   process.env.NEXT_PUBLIC_DONATE_URL || "https://ko-fi.com/liftify";
 
 // Primary destinations. `label` shows on desktop, `short` in the mobile tab bar.
+// `alsoActiveFor` keeps a tab lit on pages reached from it (Templates from Home,
+// Body from Progress), which have no tab of their own.
 type NavItem = {
   href: string;
   label: string;
   short: string;
   icon: Icon;
+  alsoActiveFor?: string[];
 };
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Home", short: "HOME", icon: House },
+  { href: "/", label: "Home", short: "HOME", icon: House, alsoActiveFor: ["/templates"] },
   { href: "/workout/new", label: "Log", short: "LOG", icon: Barbell },
-  { href: "/templates", label: "Templates", short: "TEMPLATES", icon: Cards },
-  { href: "/body", label: "Body", short: "BODY", icon: Scales },
-  { href: "/progress", label: "Progress", short: "PROGRESS", icon: ChartLineUp },
+  { href: "/history", label: "History", short: "HISTORY", icon: ClockCounterClockwise },
+  { href: "/progress", label: "Progress", short: "PROGRESS", icon: ChartLineUp, alsoActiveFor: ["/body"] },
 ];
 
-function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+function isActive(pathname: string, item: NavItem) {
+  const hrefs = [item.href, ...(item.alsoActiveFor ?? [])];
+  return hrefs.some((href) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href),
+  );
 }
 
 function LiftifyWordmark({ size = "md" }: { size?: "sm" | "md" }) {
@@ -131,7 +135,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <nav className="flex flex-1 flex-col gap-1">
             {NAV_ITEMS.map((item) => {
-              const active = isActive(pathname, item.href);
+              const active = isActive(pathname, item);
               const Ico = item.icon;
               return (
                 <Link
@@ -185,7 +189,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface-2 md:hidden">
           <div className="mx-auto flex max-w-md items-stretch justify-around pb-[max(0.5rem,env(safe-area-inset-bottom))]">
             {NAV_ITEMS.map((item) => {
-              const active = isActive(pathname, item.href);
+              const active = isActive(pathname, item);
               const Ico = item.icon;
               return (
                 <Link

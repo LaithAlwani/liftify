@@ -41,7 +41,7 @@ apps/app/                        the PWA workspace (this package)
 │   ├── providers.tsx            ConvexProviderWithClerk
 │   └── manifest.ts              PWA manifest
 ├── components/                  ui/ + app-shell, rest-timer, plate-calculator,
-│                                body-diagram, exercise-picker, auth/, …
+│                                exercise-picker, auth/, …
 ├── lib/                         helpers: streak.ts, prs.ts, date.ts, clerk-errors.ts
 ├── convex/                      Convex backend (5 tables; see schema.ts) + its own tsconfig.json
 ├── public/                      sw.js, icons, logo
@@ -82,7 +82,8 @@ Run `npm run dev` and `npm run convex` in two terminals during development (or f
 ### Hard "don't"s (deferred, not forgotten)
 
 - **No billing / Stripe / paywall yet.** The app is free. Billing arrives with the paid AI tier (`PLAN.md` §5).
-- **Removed on purpose (simplification):** admin portal, affiliate shop/gear, push + in-app notifications, onboarding wizard, install prompt, starter-day presets. Don't reintroduce them without asking.
+- **Nav is 4 tabs** (Home, Log, History, Progress). Body is reached from Progress, Templates from Home — via `alsoActiveFor` in `components/app-shell.tsx`. Home is deliberately slim (start button, quick-start templates, week/streak, last 3 workouts); charts live on Progress.
+- **Removed on purpose (simplification):** admin portal, affiliate shop/gear, push + in-app notifications, onboarding wizard, install prompt, starter-day presets, home dashboard charts, body diagram. Don't reintroduce them without asking.
 - **No gamification.** XP/levels/achievements/quests were removed — don't reintroduce them.
 - **No HealthKit / Google Fit, no offline writes** in this version. (Workout **templates** now exist — reusable quick-start days, capped at 5 per user.)
 - **Don't delete `convex/_generated`** — it's committed so Vercel can build the app without a Convex codegen step.
