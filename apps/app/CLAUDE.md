@@ -43,7 +43,7 @@ apps/app/                        the PWA workspace (this package)
 ├── components/                  ui/ + app-shell, rest-timer, plate-calculator,
 │                                body-diagram, exercise-picker, auth/, …
 ├── lib/                         helpers: streak.ts, prs.ts, date.ts, clerk-errors.ts
-├── convex/                      Convex backend (8 tables; see schema.ts) + its own tsconfig.json
+├── convex/                      Convex backend (5 tables; see schema.ts) + its own tsconfig.json
 ├── public/                      sw.js, icons, logo
 ├── proxy.ts                     Clerk middleware (Next 16 renamed middleware → proxy)
 └── package.json · tsconfig.json · next.config.ts · PLAN.md · DEPLOY.md
@@ -52,8 +52,6 @@ apps/app/                        the PWA workspace (this package)
 ### Backend (Convex) — 5 tables, free app
 
 `users` (profile + units/weeklyGoal/restSeconds/bodyWeight, **no billing fields**), `exercises` (seeded read-only library, enriched from the public-domain **Free Exercise DB**), `workouts` (per-set `{reps, weight}` arrays + `durationSec`), `templates` (reusable quick-start "days", **capped at 5 per user**), `checkins` (rest/cardio/stretching recovery — feeds streaks), `bodyEntries` (weight + optional measurements). There is no `http.ts`, no crons, no admin role.
-
-`users` (profile + reminder prefs, **no billing fields**), `exercises` (seeded read-only library, enriched from the public-domain **Free Exercise DB** — muscles, equipment, instructions, images), `workouts` (per-set `{reps, weight}` arrays + `durationSec`), `templates` (reusable quick-start "days" — same embedded exercise shape as workouts, **capped at 5 per user**), `checkins` (rest/cardio/stretching active-recovery — feeds streaks), `bodyEntries` (weight + optional measurements), `notifications` (in-app), `pushSubscriptions` (Web Push). `convex/http.ts` is an **empty router** — a placeholder for a future Stripe webhook; there is none today.
 
 ### Project structure rules
 
