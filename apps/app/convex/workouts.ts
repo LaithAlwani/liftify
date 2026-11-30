@@ -8,6 +8,7 @@ import {
 } from "./model";
 import { comfortValidator } from "./schema";
 import { exercisesToStored, withDisplayExercises } from "./units";
+import { LIMITS, assertExerciseListWithinLimits, assertMaxLength } from "./limits";
 
 // Every screen asks for the same number of recent workouts so they all share
 // one cached query result instead of each re-reading the table.
@@ -63,6 +64,8 @@ export const create = mutation({
     const user = await getOrCreateUser(ctx);
 
     const cleaned = cleanExercises(exercises);
+    assertExerciseListWithinLimits(cleaned);
+    if (name !== undefined) assertMaxLength(name.trim(), LIMITS.nameLength, "Workout name");
     if (cleaned.length === 0) {
       throw new Error("Add at least one exercise with a set");
     }
@@ -105,6 +108,8 @@ export const update = mutation({
     }
 
     const cleaned = cleanExercises(exercises);
+    assertExerciseListWithinLimits(cleaned);
+    if (name !== undefined) assertMaxLength(name.trim(), LIMITS.nameLength, "Workout name");
     if (cleaned.length === 0) {
       throw new Error("Add at least one exercise with a set");
     }

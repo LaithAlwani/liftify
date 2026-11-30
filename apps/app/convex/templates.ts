@@ -7,6 +7,7 @@ import {
   getOrCreateUser,
 } from "./model";
 import { exercisesToStored, withDisplayExercises } from "./units";
+import { LIMITS, assertExerciseListWithinLimits, assertMaxLength } from "./limits";
 
 // Most a single user can keep. Kept small on purpose — templates are quick-start
 // "days" (push / pull / legs …), not a full program builder.
@@ -96,6 +97,8 @@ export const create = mutation({
     }
 
     const cleaned = cleanExercises(exercises);
+    assertExerciseListWithinLimits(cleaned);
+    if (name !== undefined) assertMaxLength(name.trim(), LIMITS.nameLength, "Template name");
     if (cleaned.length === 0) {
       throw new Error("Add at least one exercise with a set");
     }
@@ -123,6 +126,8 @@ export const update = mutation({
     }
 
     const cleaned = cleanExercises(exercises);
+    assertExerciseListWithinLimits(cleaned);
+    if (name !== undefined) assertMaxLength(name.trim(), LIMITS.nameLength, "Template name");
     if (cleaned.length === 0) {
       throw new Error("Add at least one exercise with a set");
     }

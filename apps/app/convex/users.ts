@@ -3,6 +3,13 @@ import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { getCurrentUser, getCurrentUserOrThrow } from "./model";
 import { storageUnitsOf, toDisplayWeight, toStoredWeight } from "./units";
+import {
+  ALLOWED_EQUIPMENT,
+  ALLOWED_SENSITIVE_AREAS,
+  LIMITS,
+  assertNumberInRange,
+  keepAllowedValues,
+} from "./limits";
 
 // Called on first authenticated load. Creates the user row if missing and keeps
 // the profile in sync with Clerk. The app is free, so a new user has full access
@@ -91,12 +98,15 @@ export const setPreferences = mutation({
     const user = await getCurrentUserOrThrow(ctx);
     const patch: { weeklyGoal?: number; restSeconds?: number; bodyWeight?: number } = {};
     if (weeklyGoal !== undefined) {
+      assertNumberInRange(weeklyGoal, 14, "Weekly goal");
       patch.weeklyGoal = Math.min(14, Math.max(1, Math.round(weeklyGoal)));
     }
     if (restSeconds !== undefined) {
+      assertNumberInRange(restSeconds, 600, "Rest time");
       patch.restSeconds = Math.min(600, Math.max(15, Math.round(restSeconds)));
     }
     if (bodyWeight !== undefined) {
+      assertNumberInRange(bodyWeight, LIMITS.maxBodyWeight, "Body weight");
       patch.bodyWeight = toStoredWeight(user, Math.max(0, round1(bodyWeight)));
     }
     await ctx.db.patch(user._id, patch);
@@ -118,11 +128,14 @@ export const setBeginnerPreferences = mutation({
       sensitiveAreas?: string[];
       goalWeight?: number | undefined;
     } = {};
-    if (equipment !== undefined) patch.equipment = equipment.slice(0, 20);
+    if (equipment !== undefined) {
+      patch.equipment = keepAllowedValues(equipment, ALLOWED_EQUIPMENT);
+    }
     if (sensitiveAreas !== undefined) {
-      patch.sensitiveAreas = sensitiveAreas.slice(0, 10);
+      patch.sensitiveAreas = keepAllowedValues(sensitiveAreas, ALLOWED_SENSITIVE_AREAS);
     }
     if (goalWeight !== undefined) {
+      assertNumberInRange(goalWeight, LIMITS.maxBodyWeight, "Goal weight");
       patch.goalWeight =
         goalWeight > 0 ? toStoredWeight(user, round1(goalWeight)) : undefined;
     }

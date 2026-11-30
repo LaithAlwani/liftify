@@ -22,6 +22,7 @@ import { StatCard } from "@/components/ui/stat-card";
 import { Card } from "@/components/ui/card";
 import { Modal } from "@/components/ui/modal";
 import { Input } from "@/components/ui/field";
+import { LIMITS } from "@/convex/limits";
 
 function formatDate(ms: number) {
   return new Date(ms).toLocaleDateString(undefined, {
@@ -301,6 +302,7 @@ export default function WorkoutDetailPage() {
         <Input
           value={templateName}
           onChange={(event) => setTemplateName(event.target.value)}
+          maxLength={LIMITS.nameLength}
           aria-label="Template name"
           placeholder="Template name"
           className="mt-4"

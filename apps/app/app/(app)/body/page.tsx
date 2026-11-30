@@ -29,6 +29,7 @@ import { Field, Input } from "@/components/ui/field";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { shortDate } from "@/lib/date";
+import { LIMITS } from "@/convex/limits";
 
 const MEAS_KEYS = ["waist", "chest", "arms", "hips", "thighs"] as const;
 type MeasKey = (typeof MEAS_KEYS)[number];
@@ -349,6 +350,7 @@ export default function BodyPage() {
             <Field label="Notes (optional)" className="flex-2">
               <Input
                 value={notes}
+                maxLength={LIMITS.notesLength}
                 onChange={(e) => setNotes(e.target.value)}
               />
             </Field>
@@ -446,6 +448,7 @@ export default function BodyPage() {
                         <Field label="Notes" className="flex-2">
                           <Input
                             value={editNotes}
+                            maxLength={LIMITS.notesLength}
                             onChange={(ev) => setEditNotes(ev.target.value)}
                           />
                         </Field>

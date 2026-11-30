@@ -7,6 +7,12 @@ import {
   getOrCreateUser,
 } from "./model";
 import { toDisplayWeight, toStoredWeight } from "./units";
+import {
+  LIMITS,
+  assertMaxLength,
+  assertMeasurementsWithinLimits,
+  assertNumberInRange,
+} from "./limits";
 
 const measurements = v.object({
   waist: v.optional(v.number()),
@@ -61,6 +67,9 @@ export const create = mutation({
   handler: async (ctx, { weight, date, notes, measurements: m }) => {
     const user = await getOrCreateUser(ctx);
     if (!(weight > 0)) throw new Error("Enter a valid weight");
+    assertNumberInRange(weight, LIMITS.maxBodyWeight, "Weight");
+    if (notes !== undefined) assertMaxLength(notes.trim(), LIMITS.notesLength, "Notes");
+    assertMeasurementsWithinLimits(m);
 
     return await ctx.db.insert("bodyEntries", {
       userId: user._id,
@@ -133,9 +142,14 @@ export const update = mutation({
     } = {};
     if (weight !== undefined) {
       if (!(weight > 0)) throw new Error("Enter a valid weight");
+      assertNumberInRange(weight, LIMITS.maxBodyWeight, "Weight");
       patch.weight = toStoredWeight(user, weight);
     }
-    if (notes !== undefined) patch.notes = notes.trim() || undefined;
+    if (notes !== undefined) {
+      assertMaxLength(notes.trim(), LIMITS.notesLength, "Notes");
+      patch.notes = notes.trim() || undefined;
+    }
+    assertMeasurementsWithinLimits(m);
     if (m !== undefined) {
       const cleaned: Record<string, number> = {};
       for (const [k, val] of Object.entries(m)) {

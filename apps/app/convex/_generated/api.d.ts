@@ -12,6 +12,7 @@ import type * as bodyEntries from "../bodyEntries.js";
 import type * as checkins from "../checkins.js";
 import type * as exercises from "../exercises.js";
 import type * as exercisesSeed from "../exercisesSeed.js";
+import type * as limits from "../limits.js";
 import type * as model from "../model.js";
 import type * as swaps from "../swaps.js";
 import type * as templates from "../templates.js";
@@ -30,6 +31,7 @@ declare const fullApi: ApiFromModules<{
   checkins: typeof checkins;
   exercises: typeof exercises;
   exercisesSeed: typeof exercisesSeed;
+  limits: typeof limits;
   model: typeof model;
   swaps: typeof swaps;
   templates: typeof templates;

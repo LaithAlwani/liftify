@@ -6,6 +6,7 @@ import {
   Play,
 } from "@phosphor-icons/react";
 import { fmtDuration } from "@/lib/workout-session";
+import { LIMITS } from "@/convex/limits";
 
 // Session header: back + editable name + live stats, plus (mobile only) the
 // clock pill and plate calculator. Desktop shows those in the session rail.
@@ -47,6 +48,7 @@ export function SessionHeader({
             <input
               value={name}
               onChange={(event) => onNameChange(event.target.value)}
+              maxLength={LIMITS.nameLength}
               aria-label="Workout name"
               className="min-w-0 flex-1 bg-transparent font-display text-2xl font-bold tracking-tight focus:outline-none"
             />
