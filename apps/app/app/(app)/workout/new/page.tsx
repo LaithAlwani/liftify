@@ -40,6 +40,7 @@ import {
   round1,
   toNum,
   uid,
+  type Comfort,
   type Entry,
   type SetRow,
 } from "@/lib/workout-session";
@@ -99,7 +100,11 @@ function LogWorkout() {
   );
 
   const unit = me?.units ?? "lb";
-  const weightStep = unit === "kg" ? 2.5 : 5; // what one +/- tap changes
+  // One +/- tap. Small steps suit light home dumbbells (2.5 lb / 1 kg jumps).
+  const weightStep = unit === "kg" ? 1 : 2.5;
+  // The plate calculator only matters for barbell lifters.
+  const ownsBarbell = me?.equipment?.includes("barbell") ?? false;
+  const openPlateCalculator = ownsBarbell ? () => setPlateOpen(true) : undefined;
   const bodyWeight = latestBodyWeight ?? me?.bodyWeight ?? 0;
   const kindByName = useMemo(
     () => kindByLibrary(allExercises ?? []),
@@ -238,6 +243,28 @@ function LogWorkout() {
     setEntries((previous) => previous.filter((entry) => entry.id !== entryId));
   }
 
+  // "Gentler move": swap the exercise but keep the planned sets.
+  function swapExercise(entryId: string, newExerciseName: string) {
+    updateEntry(entryId, (entry) => ({
+      ...entry,
+      name: newExerciseName,
+      kind: kindByName.get(newExerciseName.toLowerCase()),
+      comfort: undefined,
+    }));
+  }
+
+  function setComfort(entryId: string, comfort: Comfort) {
+    updateEntry(entryId, (entry) => ({ ...entry, comfort }));
+    // "Skip" means move on: fold this exercise away.
+    if (comfort === "skip") {
+      setExpanded((previous) => {
+        const next = new Set(previous);
+        next.delete(entryId);
+        return next;
+      });
+    }
+  }
+
   function changeKind(entryId: string, kind: Kind | undefined) {
     updateEntry(entryId, (entry) => ({ ...entry, kind }));
   }
@@ -332,6 +359,7 @@ function LogWorkout() {
     const exercises = entries.map((entry) => ({
       name: entry.name,
       ...(entry.kind ? { kind: entry.kind } : {}),
+      ...(entry.comfort ? { comfort: entry.comfort } : {}),
       sets: entry.sets.map((set) => ({
         reps: toNum(set.reps),
         weight: toNum(set.weight),
@@ -384,8 +412,8 @@ function LogWorkout() {
   const exerciseCount = entries.length;
   const displayName = name.trim() || "Workout";
   const sessionSubline = `${exerciseCount} ${
-    exerciseCount === 1 ? "EXERCISE" : "EXERCISES"
-  } · ${setsDone} ${setsDone === 1 ? "SET" : "SETS"} DONE`;
+    exerciseCount === 1 ? "exercise" : "exercises"
+  } · ${setsDone} ${setsDone === 1 ? "set" : "sets"} done`;
   const addedNames = new Set(entries.map((entry) => entry.name));
   const toggleClock = clock.paused ? clock.resume : clock.pause;
 
@@ -427,7 +455,7 @@ function LogWorkout() {
             paused={clock.paused}
             onBack={() => router.push("/")}
             onToggleClock={toggleClock}
-            onOpenPlateCalculator={() => setPlateOpen(true)}
+            onOpenPlateCalculator={openPlateCalculator}
           />
 
           <PlateCalculator
@@ -463,6 +491,10 @@ function LogWorkout() {
                       updateSet(entry.id, setId, patch)
                     }
                     onRemoveSet={(setId) => removeSet(entry.id, setId)}
+                    onSwap={(newExerciseName) =>
+                      swapExercise(entry.id, newExerciseName)
+                    }
+                    onSetComfort={(comfort) => setComfort(entry.id, comfort)}
                   />
                 );
               })}
@@ -473,7 +505,7 @@ function LogWorkout() {
 
           <button onClick={() => setPickerOpen(true)} className={dashedAddStyles}>
             <Plus weight="bold" className="size-4" />
-            <span className="mono-label text-xs">ADD EXERCISE</span>
+            <span className="text-base font-semibold">Add exercise</span>
           </button>
 
           {/* Mobile action bar (desktop uses the session rail) */}
@@ -492,7 +524,7 @@ function LogWorkout() {
         setsDone={setsDone}
         newPrCount={newPrCount}
         onToggleClock={toggleClock}
-        onOpenPlateCalculator={() => setPlateOpen(true)}
+        onOpenPlateCalculator={openPlateCalculator}
       >
         <SessionActions variant="rail" {...actionProps} />
       </SessionRail>

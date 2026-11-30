@@ -2,7 +2,15 @@
 import type { Bests, Kind } from "@/lib/prs";
 
 export type SetRow = { id: string; reps: string; weight: string; done?: boolean };
-export type Entry = { id: string; name: string; kind?: Kind; sets: SetRow[] };
+// How an exercise felt, from the post-exercise comfort check.
+export type Comfort = "great" | "tight" | "skip";
+export type Entry = {
+  id: string;
+  name: string;
+  kind?: Kind;
+  comfort?: Comfort;
+  sets: SetRow[];
+};
 
 // Session clock: `base` ms already counted, plus the live segment since
 // `runningSince` (null while paused). Elapsed = base + (now - runningSince).
@@ -10,7 +18,8 @@ export type SessionTimer = { base: number; runningSince: number | null };
 
 export const DRAFT_KEY = "liftify:draft-workout";
 export const TIMER_KEY = "liftify:session-timer";
-export const REST_DEFAULT = 90; // seconds
+// 60s suits beginner home workouts with light weights. Users can change it in Settings.
+export const REST_DEFAULT = 60; // seconds
 
 let counter = 0;
 export const uid = () =>

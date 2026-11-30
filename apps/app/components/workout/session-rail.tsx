@@ -25,7 +25,8 @@ export function SessionRail({
   setsDone: number;
   newPrCount: number;
   onToggleClock: () => void;
-  onOpenPlateCalculator: () => void;
+  // Omitted for non-barbell users: the button is hidden.
+  onOpenPlateCalculator?: () => void;
   children: ReactNode;
 }) {
   const clockTitle = !workoutStarted
@@ -51,7 +52,7 @@ export function SessionRail({
         <span className="mb-2 flex items-center justify-center gap-2">
           <span className={`size-2 rounded-full ${dotStyles}`} />
           <span className="mono-label text-label text-muted-foreground">
-            {paused ? "PAUSED" : "SESSION"}
+            {paused ? "Paused" : "Session"}
           </span>
         </span>
         <span className="block font-mono text-4xl font-semibold tabular-nums text-accent">
@@ -60,24 +61,26 @@ export function SessionRail({
       </button>
 
       <div className="flex flex-col gap-2.5">
-        <RailStat label="VOLUME" value={volume.toLocaleString()} />
-        <RailStat label="SETS DONE" value={setsDone} />
+        <RailStat label="Total lifted" value={volume.toLocaleString()} />
+        <RailStat label="Sets done" value={setsDone} />
         <RailStat
-          label="NEW PR"
+          label="Personal bests"
           value={newPrCount}
-          spark
+          gentle
           icon={<Trophy weight="fill" className="size-3" />}
         />
       </div>
 
-      <button
-        type="button"
-        onClick={onOpenPlateCalculator}
-        className="mono-label flex w-full items-center justify-center gap-2 rounded-field border border-border-strong bg-card px-4 py-3 text-label-lg text-bright transition-colors hover:bg-muted"
-      >
-        <Barbell className="size-4" />
-        PLATE CALC
-      </button>
+      {onOpenPlateCalculator && (
+        <button
+          type="button"
+          onClick={onOpenPlateCalculator}
+          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-field border border-border-strong bg-card px-4 py-3 text-sm font-medium text-bright transition-colors hover:bg-muted"
+        >
+          <Barbell className="size-4" />
+          Plate calculator
+        </button>
+      )}
 
       <div className="mt-auto flex flex-col gap-3">{children}</div>
     </aside>

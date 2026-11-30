@@ -7,6 +7,8 @@ export function ProgressRing({
   stroke = 12,
   label,
   sublabel,
+  color = "var(--accent)",
+  children,
 }: {
   value: number;
   max: number;
@@ -14,6 +16,8 @@ export function ProgressRing({
   stroke?: number;
   label: ReactNode;
   sublabel?: string;
+  color?: string;
+  children?: ReactNode;
 }) {
   const pct = max > 0 ? Math.min(1, value / max) : 0;
   const r = (size - stroke) / 2;
@@ -39,7 +43,7 @@ export function ProgressRing({
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="var(--accent)"
+          stroke={color}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
@@ -47,12 +51,13 @@ export function ProgressRing({
           style={{ transition: "stroke-dashoffset 600ms ease" }}
         />
       </svg>
+      {children}
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-display text-3xl font-black leading-none tabular-nums">
+        <span className="font-display text-3xl font-bold leading-none tabular-nums">
           {label}
         </span>
         {sublabel && (
-          <span className="mono-label mt-1 text-[9px] text-muted-foreground">
+          <span className="mono-label mt-1 text-label text-muted-foreground">
             {sublabel}
           </span>
         )}

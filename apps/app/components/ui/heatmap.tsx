@@ -68,7 +68,7 @@ export function Heatmap({
       const pct = Math.round(op[level(c.value)] * 100);
       return `color-mix(in srgb, var(--accent) ${pct}%, transparent)`;
     }
-    if (c.rest) return "#22c55e"; // recovery day
+    if (c.rest) return "var(--gentle)"; // recovery day
     return "var(--muted)";
   };
 
@@ -91,7 +91,7 @@ export function Heatmap({
                       }`
                     : ""
                 }
-                className="flex size-7 shrink-0 items-center justify-center rounded-md text-[11px] font-medium tabular-nums"
+                className="flex size-7 shrink-0 items-center justify-center rounded-md text-label-lg font-medium tabular-nums"
                 style={{
                   backgroundColor: fill(c),
                   color: !c.show
@@ -113,7 +113,7 @@ export function Heatmap({
             <span className="size-3 rounded-[3px] bg-accent" /> Workout
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="size-3 rounded-[3px] bg-[#22c55e]" /> Recovery
+            <span className="size-3 rounded-[3px] bg-gentle" /> Recovery
           </span>
         </div>
       )}

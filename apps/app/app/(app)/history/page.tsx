@@ -63,7 +63,7 @@ export default function HistoryPage() {
           action={
             <Link
               href="/workout/new"
-              className="font-display text-base font-extrabold uppercase tracking-tight text-accent transition hover:brightness-110"
+              className="font-display text-base font-semibold tracking-tight text-accent transition hover:brightness-110"
             >
               Log your first workout
             </Link>
@@ -117,17 +117,17 @@ function WorkoutRow({
       <span className={`${accentBarStyles} ${barColorStyles}`} />
       <Link href={`/workout/${workout._id}`} className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
-          <span className="truncate font-display text-sm font-extrabold">
+          <span className="truncate font-display text-sm font-semibold">
             {workout.name}
           </span>
-          <span className="shrink-0 font-mono text-label text-dim">
+          <span className="shrink-0 text-label text-dim">
             {dateLabel}
           </span>
         </span>
-        <span className="mt-0.5 block truncate font-mono text-label text-muted-foreground">
+        <span className="mt-0.5 block truncate text-label text-muted-foreground">
           {exerciseNames.join(" · ")}
         </span>
-        <span className="mt-0.5 block font-mono text-label text-dim">
+        <span className="mt-0.5 block text-label text-dim">
           {metaLine}
         </span>
       </Link>

@@ -26,7 +26,7 @@ export function Segmented<T extends string>({
             key={option.key}
             type="button"
             onClick={() => onChange(option.key)}
-            className={`rounded-full px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.04em] transition-colors ${
+            className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
               isActive
                 ? "bg-accent text-accent-foreground"
                 : "text-muted-foreground hover:text-foreground"
@@ -78,7 +78,7 @@ export function Stepper({
       <button onClick={onDec} aria-label="Decrease" className={stepButtonStyles}>
         <Minus weight="bold" className="size-4" />
       </button>
-      <span className="min-w-[58px] text-center font-display text-base font-extrabold tabular-nums">
+      <span className="min-w-[58px] text-center font-display text-base font-semibold tabular-nums">
         {value}
       </span>
       <button onClick={onInc} aria-label="Increase" className={stepButtonStyles}>

@@ -3,7 +3,7 @@ import { StartWorkoutHero } from "@/components/workout/start-workout-hero";
 
 const finishButtonStyles =
   "flex w-full items-center justify-center gap-2.5 rounded-field bg-accent px-4 py-4 " +
-  "font-display text-lg font-black italic tracking-tight text-accent-foreground " +
+  "font-display text-lg font-bold italic tracking-tight text-accent-foreground " +
   "transition-[filter] hover:brightness-105 disabled:pointer-events-none disabled:opacity-50";
 const discardButtonStyles =
   "flex w-full items-center justify-center gap-1.5 rounded-field border border-danger/30 px-4 py-3 " +
@@ -33,7 +33,7 @@ export function SessionActions({
   const isRail = variant === "rail";
   const showStartHero = !isEditing && !workoutStarted;
   const showDiscard = !isEditing && workoutStarted;
-  const finishLabel = isEditing ? "SAVE WORKOUT" : "FINISH WORKOUT";
+  const finishLabel = isEditing ? "Save workout" : "Finish workout";
   const FinishIcon = isEditing ? Check : FlagCheckered;
 
   return (

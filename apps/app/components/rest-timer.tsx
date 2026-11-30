@@ -9,15 +9,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Timer } from "@phosphor-icons/react";
+import { RestPacer } from "@/components/rest-pacer";
 
 const STORAGE_KEY = "liftify:rest-ends-at";
-
-function fmtClock(sec: number) {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${m}:${String(s).padStart(2, "0")}`;
-}
+const TOTAL_STORAGE_KEY = "liftify:rest-total";
 
 function beep() {
   try {
@@ -63,6 +58,8 @@ export function useRest() {
 
 export function RestTimerProvider({ children }: { children: ReactNode }) {
   const [endsAt, setEndsAt] = useState<number | null>(null);
+  // Full length of the current rest, so the ring can show how much is left.
+  const [totalSeconds, setTotalSeconds] = useState(60);
   const [now, setNow] = useState(0);
   const firedRef = useRef(false);
   const endsAtRef = useRef<number | null>(null);
@@ -77,8 +74,13 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const t = Number(raw);
-        if (Number.isFinite(t) && t > Date.now()) setEndsAt(t);
-        else localStorage.removeItem(STORAGE_KEY);
+        if (Number.isFinite(t) && t > Date.now()) {
+          setEndsAt(t);
+          const savedTotal = Number(localStorage.getItem(TOTAL_STORAGE_KEY));
+          if (Number.isFinite(savedTotal) && savedTotal > 0) {
+            setTotalSeconds(savedTotal);
+          }
+        } else localStorage.removeItem(STORAGE_KEY);
       }
     } catch {
       /* ignore */
@@ -128,11 +130,18 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
 
   const start = useCallback((sec: number) => {
     firedRef.current = false;
+    setTotalSeconds(sec);
+    try {
+      localStorage.setItem(TOTAL_STORAGE_KEY, String(sec));
+    } catch {
+      /* ignore */
+    }
     setEndsAt(Date.now() + sec * 1000);
   }, []);
   const adjust = useCallback((delta: number) => {
     const base = endsAtRef.current ?? Date.now();
     setEndsAt(Math.max(Date.now() + 1000, base + delta * 1000));
+    setTotalSeconds((previous) => Math.max(1, previous + delta));
   }, []);
   const stop = useCallback(() => setEndsAt(null), []);
 
@@ -140,37 +149,12 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
     <RestContext.Provider value={{ remaining, start, adjust, stop }}>
       {children}
       {remaining !== null && (
-        <div className="fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-50 px-4 md:bottom-4 md:left-64">
-          <div className="mx-auto flex max-w-md items-center justify-between gap-3 rounded-full border border-border bg-card px-4 py-2.5 shadow-xl">
-            <div className="flex items-center gap-2">
-              <Timer weight="bold" className="size-5 text-accent-strong" />
-              <span className="font-mono text-lg tabular-nums">
-                {fmtClock(remaining)}
-              </span>
-              <span className="text-sm text-muted-foreground">rest</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <button
-                onClick={() => adjust(-15)}
-                className="rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted"
-              >
-                −15
-              </button>
-              <button
-                onClick={() => adjust(15)}
-                className="rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted"
-              >
-                +15
-              </button>
-              <button
-                onClick={stop}
-                className="rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-strong"
-              >
-                Skip
-              </button>
-            </div>
-          </div>
-        </div>
+        <RestPacer
+          remainingSeconds={remaining}
+          totalSeconds={totalSeconds}
+          onAdjust={adjust}
+          onSkip={stop}
+        />
       )}
     </RestContext.Provider>
   );

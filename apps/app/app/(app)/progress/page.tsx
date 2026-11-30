@@ -29,8 +29,6 @@ import {
   Barbell,
   Flame,
   CalendarCheck,
-  Target,
-  Timer,
   CaretDown,
   TrendUp,
   Scales,
@@ -42,24 +40,16 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { computeStreak } from "@/lib/streak";
+import { computeMilestones } from "@/lib/milestones";
+import { MilestonesCard } from "@/components/progress/milestones-card";
+import { RecentWorkouts } from "@/components/home/recent-workouts";
 import { DAY_MS, startOfDay, startOfWeek, shortDate } from "@/lib/date";
 
-// Volt accent — recharts needs a real hex, so we can't use a token class here.
-const VOLT = "#d7f24a";
-const VOLT_FILL = "rgba(215, 242, 74, 0.1)";
+// Emerald accent: recharts needs a real color value, not a token class.
+const VOLT = "#10b981";
+const VOLT_FILL = "rgba(16, 185, 129, 0.12)";
 
 const sectionLabelStyles = "mono-label text-label text-muted-foreground";
-
-// Compact session length. Kept local — differs from lib/date's formatDuration:
-// this rounds to whole minutes and never shows seconds.
-function fmtDur(sec: number) {
-  if (sec <= 0) return "—";
-  const m = Math.round(sec / 60);
-  if (m < 60) return `${m}m`;
-  const h = Math.floor(m / 60);
-  const r = m % 60;
-  return r ? `${h}h ${r}m` : `${h}h`;
-}
 
 const axisTick = { fontSize: 12, fill: "var(--muted-foreground)" };
 const tooltipStyle = {
@@ -124,25 +114,18 @@ export default function ProgressPage() {
   const streak = workouts
     ? computeStreak(workouts.map((workout) => workout.date))
     : 0;
-  const thisWeekStart = startOfWeek(Date.now());
-  const thisWeekCount = (workouts ?? []).filter(
-    (workout) => workout.date >= thisWeekStart,
+  const monthStart = new Date();
+  monthStart.setDate(1);
+  monthStart.setHours(0, 0, 0, 0);
+  const thisMonthCount = (workouts ?? []).filter(
+    (workout) => workout.date >= monthStart.getTime(),
   ).length;
-  const avgPerWeek = (
-    weeks.reduce((sum, week) => sum + week.count, 0) / WEEKS
-  ).toFixed(1);
+  const milestones = computeMilestones(workouts ?? [], unit);
   const dayValues = new Map<number, number>();
   for (const workout of workouts ?? []) {
     const key = startOfDay(workout.date);
     dayValues.set(key, (dayValues.get(key) ?? 0) + 1);
   }
-  const durations = (workouts ?? [])
-    .map((workout) => workout.durationSec ?? 0)
-    .filter((seconds) => seconds > 0);
-  const avgDurationSec = durations.length
-    ? durations.reduce((sum, seconds) => sum + seconds, 0) / durations.length
-    : 0;
-
   // Per-exercise progress (estimated 1RM over time).
   const exerciseOptions = loggedExercises(workouts ?? []);
   const [selectedExercise, setSelectedExercise] = useState<string | null>(null);
@@ -180,15 +163,14 @@ export default function ProgressPage() {
   return (
     <div className="container-page flex flex-col gap-6 py-8">
       <PageHeader
-        eyebrow="Last 8 weeks"
         title="Progress"
         action={
           <Link
             href="/body"
-            className="mono-label flex items-center gap-2 rounded-full border border-border-strong px-4 py-2.5 text-label-lg text-bright transition-colors hover:bg-muted"
+            className="flex h-11 items-center gap-2 rounded-full border border-border-strong px-4 text-sm font-semibold text-bright transition-colors hover:bg-muted"
           >
             <Scales weight="bold" className="size-4" />
-            BODY
+            Log weight
           </Link>
         }
       />
@@ -203,48 +185,31 @@ export default function ProgressPage() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-3 gap-3">
             <StatCard
-              label="Total"
+              label="All time"
               value={<CountUp value={total} />}
-              unit="workouts"
+              unit={total === 1 ? "workout" : "workouts"}
               icon={<Barbell weight="bold" className="size-3" />}
             />
             <StatCard
-              label="This week"
-              value={<CountUp value={thisWeekCount} />}
-              unit="logged"
+              label="This month"
+              value={<CountUp value={thisMonthCount} />}
+              unit={thisMonthCount === 1 ? "workout" : "workouts"}
               icon={<CalendarCheck weight="bold" className="size-3" />}
             />
             <StatCard
               label="Streak"
               value={<CountUp value={streak} />}
               unit={streak === 1 ? "day" : "days"}
-              variant="spark"
+              variant="gentle"
               icon={<Flame weight="fill" className="size-3" />}
             />
-            <StatCard
-              label="Avg / wk"
-              value={
-                <CountUp
-                  value={Number(avgPerWeek)}
-                  format={(n) => n.toFixed(1)}
-                />
-              }
-              unit="last 8 wk"
-              icon={<Target weight="bold" className="size-3" />}
-            />
-            <StatCard
-              label="Avg"
-              value={
-                <CountUp
-                  value={avgDurationSec}
-                  format={(n) => (n > 0 ? fmtDur(n) : "—")}
-                />
-              }
-              unit="/ session"
-              icon={<Timer weight="bold" className="size-3" />}
-            />
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-2">
+            <MilestonesCard milestones={milestones} />
+            <RecentWorkouts workouts={workouts} />
           </div>
 
           <div className="grid gap-5 lg:grid-cols-2">
@@ -257,7 +222,7 @@ export default function ProgressPage() {
                       onChange={(event) =>
                         setSelectedExercise(event.target.value)
                       }
-                      className="max-w-[180px] appearance-none truncate rounded-full bg-muted py-1.5 pl-3 pr-8 font-mono text-label-lg text-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      className="max-w-[180px] appearance-none truncate rounded-full bg-muted py-1.5 pl-3 pr-8 text-label-lg text-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       {exerciseOptions.map((option) => (
                         <option key={option.name} value={option.name}>
@@ -271,12 +236,12 @@ export default function ProgressPage() {
                     />
                   </div>
                   <p className={sectionLabelStyles}>
-                    {isBodyweight ? "TOP REPS" : "EST. 1RM"}
+                    {isBodyweight ? "Top reps" : "Est. 1RM"}
                   </p>
                 </div>
 
                 <div className="mb-3 flex items-baseline gap-2.5">
-                  <span className="font-display text-4xl font-black leading-none">
+                  <span className="font-display text-4xl font-bold leading-none">
                     {latestValue}
                   </span>
                   <span className="font-mono text-sm text-muted-foreground">
@@ -359,8 +324,8 @@ export default function ProgressPage() {
           </div>
 
           <ChartCard
-            title="Weekly volume"
-            hint={`Training volume = the total weight you moved each week. For every set we multiply reps × weight, then add it all up (in ${unit}). It's a simple proxy for how hard you trained — higher usually means more total work.`}
+            title="Total lifted each week"
+            hint={`The total weight you moved each week: reps × weight for every set, added up (in ${unit}). Higher usually means you did more work.`}
           >
             <LineChart
               data={weeks}

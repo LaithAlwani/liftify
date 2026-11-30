@@ -19,7 +19,7 @@ export function PageHeader({
         {eyebrow && (
           <p className="mono-label text-label text-muted-foreground">{eyebrow}</p>
         )}
-        <h1 className="font-display text-3xl font-black uppercase leading-none tracking-tight lg:text-4xl">
+        <h1 className="font-display text-3xl font-bold leading-none tracking-tight lg:text-4xl">
           {title}
         </h1>
       </div>

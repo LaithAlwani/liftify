@@ -10,7 +10,7 @@ import {
   House,
   Barbell,
   ChartLineUp,
-  ClockCounterClockwise,
+  Books,
   Heart,
   type Icon,
 } from "@phosphor-icons/react";
@@ -19,9 +19,9 @@ import { RestTimerProvider } from "@/components/rest-timer";
 const DONATE_URL =
   process.env.NEXT_PUBLIC_DONATE_URL || "https://ko-fi.com/liftify";
 
-// Primary destinations. `label` shows on desktop, `short` in the mobile tab bar.
-// `alsoActiveFor` keeps a tab lit on pages reached from it (Templates from Home,
-// Body from Progress), which have no tab of their own.
+// Primary destinations — edit labels/icons here. `label` shows on desktop,
+// `short` in the mobile tab bar. `alsoActiveFor` keeps a tab lit on pages
+// reached from it (Templates from Today; Body + History from Progress).
 type NavItem = {
   href: string;
   label: string;
@@ -31,10 +31,16 @@ type NavItem = {
 };
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Home", short: "HOME", icon: House, alsoActiveFor: ["/templates"] },
-  { href: "/workout/new", label: "Log", short: "LOG", icon: Barbell },
-  { href: "/history", label: "History", short: "HISTORY", icon: ClockCounterClockwise },
-  { href: "/progress", label: "Progress", short: "PROGRESS", icon: ChartLineUp, alsoActiveFor: ["/body"] },
+  { href: "/", label: "Today", short: "Today", icon: House, alsoActiveFor: ["/templates"] },
+  { href: "/workout/new", label: "Workout", short: "Workout", icon: Barbell },
+  { href: "/library", label: "Exercise library", short: "Library", icon: Books },
+  {
+    href: "/progress",
+    label: "Progress",
+    short: "Progress",
+    icon: ChartLineUp,
+    alsoActiveFor: ["/body", "/history"],
+  },
 ];
 
 function isActive(pathname: string, item: NavItem) {
@@ -51,8 +57,8 @@ function LiftifyWordmark({ size = "md" }: { size?: "sm" | "md" }) {
     <Link href="/" className="flex items-center gap-2">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/logo-mark.png" alt="" className={`${markSize} rounded-lg`} />
-      <span className={`font-display font-black ${textSize} tracking-tight`}>
-        LIFTIFY
+      <span className={`font-display font-bold ${textSize} tracking-tight`}>
+        Liftify
       </span>
     </Link>
   );
@@ -66,7 +72,7 @@ function DonateButton({ className = "" }: { className?: string }) {
       rel="noopener noreferrer"
       aria-label="Support Liftify"
       title="Support Liftify"
-      className={`flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent/10 hover:text-accent ${className}`}
+      className={`flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent/10 hover:text-accent ${className}`}
     >
       <Heart weight="fill" className="size-5" />
     </a>
@@ -100,7 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <img src={user.imageUrl} alt="" className="size-full object-cover" />
     </span>
   ) : (
-    <span className="flex size-8 items-center justify-center rounded-full bg-accent font-display text-sm font-black text-accent-foreground">
+    <span className="flex size-8 items-center justify-center rounded-full bg-accent font-display text-sm font-bold text-accent-foreground">
       {initial}
     </span>
   );
@@ -200,14 +206,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                     active ? "text-accent" : "text-dim hover:text-muted-foreground"
                   }`}
                 >
-                  {/* Volt indicator bar caps the active tab. */}
+                  {/* Emerald indicator bar caps the active tab. */}
                   <span
                     className={`absolute top-0 h-0.5 w-8 rounded-full bg-accent transition-opacity ${
                       active ? "opacity-100" : "opacity-0"
                     }`}
                   />
                   <Ico weight={active ? "fill" : "regular"} className="size-6" />
-                  <span className="mono-label text-[9px]">{item.short}</span>
+                  <span className="mono-label text-label">{item.short}</span>
                 </Link>
               );
             })}

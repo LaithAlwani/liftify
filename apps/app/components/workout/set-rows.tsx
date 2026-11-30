@@ -14,11 +14,15 @@ import {
 } from "@/lib/workout-session";
 
 const stepperStyles =
-  "flex min-w-0 flex-1 items-center justify-between rounded-field border border-border-strong bg-card p-1";
+  "flex min-w-0 items-center justify-between rounded-field border border-border-strong bg-card p-1";
+// 44px buttons: big enough to hit mid-set with sweaty thumbs.
 const stepperButtonStyles =
-  "flex size-8 shrink-0 items-center justify-center rounded-field bg-muted text-bright transition-[filter] hover:brightness-125";
+  "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-field bg-muted text-bright transition-colors hover:bg-border-strong active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const stepperInputStyles =
-  "min-w-0 flex-1 bg-transparent text-center font-display text-2xl font-black tabular-nums focus:outline-none";
+  "w-full min-w-0 flex-1 bg-transparent text-center font-display text-2xl font-bold tabular-nums focus:outline-none";
+const stepperLabelStyles = "mb-1 block text-label-lg font-medium text-muted-foreground";
+const doneButtonStyles =
+  "flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-field bg-accent text-base font-semibold text-accent-foreground transition-colors hover:bg-accent-strong active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-dim";
 
 // A finished set: dimmed, with a check you can tap to undo it.
 export function DoneSetRow({
@@ -33,16 +37,16 @@ export function DoneSetRow({
   onUndo: () => void;
 }) {
   return (
-    <div className="flex items-center gap-3 px-4 py-1.5 opacity-55">
-      <span className="w-7 text-center font-display text-sm font-extrabold text-muted-foreground">
+    <div className="flex items-center gap-3 px-4 py-1 opacity-70">
+      <span className="w-7 text-center font-display text-sm font-semibold text-muted-foreground">
         {index + 1}
       </span>
-      <span className="flex-1 text-center font-display text-lg font-extrabold tabular-nums">
+      <span className="flex-1 text-center font-display text-lg font-semibold tabular-nums">
         {set.reps || 0}
       </span>
-      <span className="flex-1 text-center font-display text-lg font-extrabold tabular-nums">
+      <span className="flex-1 text-center font-display text-lg font-semibold tabular-nums">
         {set.weight || 0}
-        <span className="font-mono text-label font-normal text-muted-foreground">
+        <span className="text-label font-normal text-muted-foreground">
           {" "}
           {unit}
         </span>
@@ -52,7 +56,7 @@ export function DoneSetRow({
           type="button"
           onClick={onUndo}
           aria-label={`Mark set ${index + 1} incomplete`}
-          className="flex size-8 items-center justify-center rounded-lg bg-accent text-accent-foreground"
+          className="flex size-11 cursor-pointer items-center justify-center rounded-field bg-accent/20 text-accent transition-colors hover:bg-accent/30"
         >
           <Check weight="bold" className="size-4" />
         </button>
@@ -64,6 +68,7 @@ export function DoneSetRow({
 // One +/- number control used for both reps and weight.
 function NumberStepper({
   label,
+  visibleLabel,
   value,
   inputMode,
   onChange,
@@ -71,6 +76,7 @@ function NumberStepper({
   step,
 }: {
   label: string;
+  visibleLabel: string;
   value: string;
   inputMode: "numeric" | "decimal";
   onChange: (text: string) => void;
@@ -78,7 +84,11 @@ function NumberStepper({
   step: number;
 }) {
   return (
-    <div className={stepperStyles}>
+    <div className="min-w-0">
+      <span aria-hidden className={stepperLabelStyles}>
+        {visibleLabel}
+      </span>
+      <div className={stepperStyles}>
       <button
         type="button"
         onClick={() => onStep(-step)}
@@ -103,17 +113,21 @@ function NumberStepper({
       >
         <Plus weight="bold" className="size-3.5" />
       </button>
+      </div>
     </div>
   );
 }
 
-// The set being worked on: reps/weight steppers, a done check, repeat-last.
+// The set being worked on: labelled reps/weight steppers, a big Done button,
+// and a one-tap "same as last set".
 export function OpenSetRow({
   index,
   set,
   previousSet,
   bestWeight,
   weightStep,
+  repsLabel,
+  weightLabel,
   canRemove,
   onChange,
   onDone,
@@ -124,6 +138,8 @@ export function OpenSetRow({
   previousSet: SetRow | null;
   bestWeight?: number;
   weightStep: number;
+  repsLabel: string;
+  weightLabel: string;
   canRemove: boolean;
   onChange: (patch: Partial<SetRow>) => void;
   onDone: () => void;
@@ -137,15 +153,31 @@ export function OpenSetRow({
   const previousHasData =
     !!previousSet &&
     (previousSet.reps.trim() !== "" || previousSet.weight.trim() !== "");
+  const isReadyToFinish = canFinishSet(set);
 
   return (
-    <div className="mx-3 mb-3 rounded-card border border-accent bg-surface-3 p-3 shadow-[0_0_0_3px_rgba(215,242,74,0.1)]">
-      <div className="flex items-center gap-2">
-        <span className="w-7 text-center font-display text-base font-black text-accent">
-          {setNumber}
-        </span>
+    <div className="mx-3 mb-3 rounded-card border border-accent/60 bg-surface-3 p-3">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="text-sm font-semibold text-accent">Set {setNumber}</span>
+        <div className="flex items-center gap-1">
+          <VsBestChip delta={deltaVsBest} />
+          {canRemove && (
+            <button
+              type="button"
+              onClick={onRemove}
+              aria-label={`Remove set ${setNumber}`}
+              className="flex size-11 cursor-pointer items-center justify-center rounded-field text-dim transition-colors hover:bg-muted hover:text-danger"
+            >
+              <X className="size-4" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
         <NumberStepper
           label={`set ${setNumber} reps`}
+          visibleLabel={repsLabel}
           value={set.reps}
           inputMode="numeric"
           step={1}
@@ -156,6 +188,7 @@ export function OpenSetRow({
         />
         <NumberStepper
           label={`set ${setNumber} weight`}
+          visibleLabel={weightLabel}
           value={set.weight}
           inputMode="decimal"
           step={weightStep}
@@ -166,48 +199,31 @@ export function OpenSetRow({
             })
           }
         />
-        <span className="flex w-9 justify-end">
-          <button
-            type="button"
-            onClick={onDone}
-            disabled={!canFinishSet(set)}
-            title={canFinishSet(set) ? undefined : "Enter reps first"}
-            aria-label={`Mark set ${setNumber} complete`}
-            className="flex size-9 items-center justify-center rounded-lg border-[1.5px] border-border-strong text-dim transition-colors hover:border-accent hover:text-accent disabled:opacity-40 disabled:hover:border-border-strong disabled:hover:text-dim"
-          >
-            <Check weight="bold" className="size-4" />
-          </button>
-        </span>
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-2">
-        {previousHasData && previousSet ? (
+      <div className="mt-3 flex items-center gap-2">
+        {previousHasData && previousSet && (
           <button
             type="button"
             onClick={() =>
               onChange({ reps: previousSet.reps, weight: previousSet.weight })
             }
-            className="mono-label flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1.5 text-label text-bright transition-[filter] hover:brightness-125"
+            className="flex h-12 cursor-pointer items-center gap-1.5 rounded-field bg-muted px-3 text-sm font-medium text-bright transition-colors hover:bg-border-strong"
           >
-            <ArrowCounterClockwise weight="bold" className="size-3" />
-            REPEAT LAST · {toNum(previousSet.reps)}×{toNum(previousSet.weight)}
+            <ArrowCounterClockwise weight="bold" className="size-4" />
+            Same as last
           </button>
-        ) : (
-          <span />
         )}
-        <div className="flex items-center gap-2">
-          <VsBestChip delta={deltaVsBest} />
-          {canRemove && (
-            <button
-              type="button"
-              onClick={onRemove}
-              aria-label={`Remove set ${setNumber}`}
-              className="flex size-7 items-center justify-center rounded-lg text-dim transition-colors hover:bg-muted hover:text-danger"
-            >
-              <X className="size-3.5" />
-            </button>
-          )}
-        </div>
+        <button
+          type="button"
+          onClick={onDone}
+          disabled={!isReadyToFinish}
+          aria-label={`Mark set ${setNumber} complete`}
+          className={doneButtonStyles}
+        >
+          <Check weight="bold" className="size-5" />
+          {isReadyToFinish ? "Done" : "Enter reps first"}
+        </button>
       </div>
     </div>
   );

@@ -217,14 +217,14 @@ export function TemplateEditor({ templateId }: { templateId?: string }) {
         </button>
         <div className="min-w-0 flex-1">
           <p className="mono-label text-label text-muted-foreground">
-            {isEditing ? "EDIT TEMPLATE" : "NEW TEMPLATE"}
+            {isEditing ? "Edit template" : "New template"}
           </p>
           <div className="flex items-center gap-2">
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
               aria-label="Template name"
-              className="min-w-0 flex-1 bg-transparent font-display text-2xl font-black uppercase tracking-tight focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent font-display text-2xl font-bold tracking-tight focus:outline-none"
             />
             <PencilSimple className="size-4 shrink-0 text-dim" />
           </div>
@@ -238,7 +238,7 @@ export function TemplateEditor({ templateId }: { templateId?: string }) {
             <Card key={entry.id} className="overflow-hidden">
               <div className="flex items-center gap-3 border-b border-muted p-4">
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-display text-sm font-extrabold">
+                  <span className="truncate font-display text-sm font-semibold">
                     {entry.name}
                   </span>
                   {kindLabel(entry.kind) && (
@@ -261,7 +261,7 @@ export function TemplateEditor({ templateId }: { templateId?: string }) {
               <div className="flex flex-col gap-2 p-3">
                 {entry.sets.map((set, index) => (
                   <div key={set.id} className="flex items-center gap-2">
-                    <span className="w-7 text-center font-display text-sm font-black text-accent">
+                    <span className="w-7 text-center font-display text-sm font-bold text-accent">
                       {index + 1}
                     </span>
 
@@ -283,7 +283,7 @@ export function TemplateEditor({ templateId }: { templateId?: string }) {
                           updateSet(entry.id, set.id, { reps: e.target.value })
                         }
                         aria-label={`Set ${index + 1} reps`}
-                        className="w-10 bg-transparent text-center font-display text-lg font-black tabular-nums focus:outline-none"
+                        className="w-10 bg-transparent text-center font-display text-lg font-bold tabular-nums focus:outline-none"
                       />
                       <button
                         type="button"
@@ -294,7 +294,7 @@ export function TemplateEditor({ templateId }: { templateId?: string }) {
                         <Plus weight="bold" className="size-3" />
                       </button>
                     </div>
-                    <span className="mono-label text-label text-dim">REPS</span>
+                    <span className="mono-label text-label text-dim">Reps</span>
 
                     {/* Optional target weight (blank = fill in live) */}
                     <div className="relative ml-auto">
@@ -308,7 +308,7 @@ export function TemplateEditor({ templateId }: { templateId?: string }) {
                         aria-label={`Set ${index + 1} target weight`}
                         className="h-9 w-24! py-0 pr-9 text-center"
                       />
-                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-label text-muted-foreground">
+                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-label text-muted-foreground">
                         {unit}
                       </span>
                     </div>
@@ -335,7 +335,7 @@ export function TemplateEditor({ templateId }: { templateId?: string }) {
                   className="mono-label mt-1 flex items-center gap-1.5 self-start rounded-full border border-border-strong px-3 py-1.5 text-label-lg text-accent transition-colors hover:bg-accent/10"
                 >
                   <Plus weight="bold" className="size-3.5" />
-                  ADD SET
+                  Add set
                 </button>
               </div>
             </Card>
@@ -356,7 +356,7 @@ export function TemplateEditor({ templateId }: { templateId?: string }) {
       {/* Add exercise — opens the shared library picker */}
       <button onClick={() => setPickerOpen(true)} className={dashedAddStyles}>
         <Plus weight="bold" className="size-4" />
-        <span className="mono-label text-xs">ADD EXERCISE</span>
+        <span className="mono-label text-xs">Add exercise</span>
       </button>
 
       {/* Save */}

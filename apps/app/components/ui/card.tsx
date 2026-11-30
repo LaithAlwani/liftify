@@ -35,7 +35,7 @@ export function CardTitle({
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h2
-      className={`font-display text-lg font-black ${className}`.trim()}
+      className={`font-display text-lg font-bold ${className}`.trim()}
       {...props}
     />
   );

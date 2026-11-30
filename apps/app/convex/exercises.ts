@@ -15,6 +15,7 @@ export const list = query({
         muscleGroup: e.muscleGroup,
         equipment: e.equipment,
         mechanic: e.mechanic,
+        level: e.level,
         image: e.images?.[0],
         hasDetail: (e.images?.length ?? 0) > 0 || (e.instructions?.length ?? 0) > 0,
       }))
@@ -23,6 +24,17 @@ export const list = query({
     if (!term) return slim;
     return slim.filter((e) => e.name.toLowerCase().includes(term));
   },
+});
+
+// Full exercise record looked up by name — used by the workout player's form
+// panel, since logged exercises are stored by name rather than id.
+export const getByName = query({
+  args: { name: v.string() },
+  handler: async (ctx, { name }) =>
+    await ctx.db
+      .query("exercises")
+      .withIndex("by_name", (q) => q.eq("name", name))
+      .first(),
 });
 
 // Full exercise record — for the detail / how-to view (images + instructions).

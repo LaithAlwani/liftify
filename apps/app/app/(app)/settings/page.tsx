@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Modal } from "@/components/ui/modal";
 import { PageHeader } from "@/components/ui/page-header";
+import { BeginnerPreferencesCard } from "@/components/settings/beginner-preferences-card";
 import {
   Segmented,
   Stepper,
@@ -26,10 +27,10 @@ import {
 // The card surface (radius + border + background) now comes from <Card>; these
 // only cover the inner layout so every section stays visually consistent.
 const cardBodyStyles = "flex flex-col gap-4 p-5";
-const cardTitleStyles = "font-display text-base font-extrabold";
+const cardTitleStyles = "font-display text-base font-semibold";
 const rowStyles = "flex items-center justify-between gap-4";
 const rowLabelStyles = "text-sm font-semibold";
-const rowDescStyles = "mt-0.5 text-xs leading-snug text-muted-foreground";
+const rowDescStyles = "mt-0.5 text-sm leading-snug text-muted-foreground";
 
 function toCsv(rows: (string | number)[][]) {
   return rows
@@ -100,7 +101,7 @@ export default function SettingsPage() {
 
   // Training prefs — seeded from the server, updated optimistically.
   const [goal, setGoal] = useState(4);
-  const [rest, setRest] = useState(90);
+  const [rest, setRest] = useState(60);
   useEffect(() => {
     if (me?.weeklyGoal) setGoal(me.weeklyGoal);
   }, [me?.weeklyGoal]);
@@ -226,12 +227,20 @@ export default function SettingsPage() {
           type="button"
           onClick={() => router.back()}
           aria-label="Go back"
-          className="text-muted-foreground transition-colors hover:text-foreground sm:hidden"
+          className="flex size-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground sm:hidden"
         >
           <CaretLeft weight="bold" className="size-5" />
         </button>
         <PageHeader eyebrow="Preferences" title="Settings" className="flex-1" />
       </div>
+
+      <BeginnerPreferencesCard
+        key={`${me.units}-${me.goalWeight ?? ""}`}
+        equipment={me.equipment ?? []}
+        sensitiveAreas={me.sensitiveAreas ?? []}
+        goalWeight={me.goalWeight}
+        unit={unit}
+      />
 
       {/* Units */}
       <Card className={cardBodyStyles}>

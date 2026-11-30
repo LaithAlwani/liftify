@@ -8,6 +8,12 @@ import { v } from "convex/values";
 //   checkins    rest/cardio/stretch recovery days (keep a streak alive)
 //   bodyEntries journal-style body log (weight + optional measurements)
 
+export const comfortValidator = v.union(
+  v.literal("great"),
+  v.literal("tight"),
+  v.literal("skip"),
+);
+
 export default defineSchema({
   users: defineTable({
     clerkId: v.string(),
@@ -20,6 +26,13 @@ export default defineSchema({
     weeklyGoal: v.optional(v.number()), // target workouts per week
     restSeconds: v.optional(v.number()), // default rest timer length
     bodyWeight: v.optional(v.number()), // for bodyweight-load math (in `units`)
+    goalWeight: v.optional(v.number()), // body-weight goal shown on Today (in `units`)
+
+    // Beginner preferences. `equipment` uses Free Exercise DB equipment values
+    // ("dumbbell", "bands", "body only", ...) and filters the library + picker.
+    equipment: v.optional(v.array(v.string())),
+    // Body areas to go easy on ("lower_back", "shoulders", "knees").
+    sensitiveAreas: v.optional(v.array(v.string())),
 
     createdAt: v.number(),
   }).index("by_clerk_id", ["clerkId"]),
@@ -58,6 +71,8 @@ export default defineSchema({
         kind: v.optional(
           v.union(v.literal("bodyweight"), v.literal("dumbbell")),
         ),
+        // Post-exercise comfort check: how did it feel?
+        comfort: v.optional(comfortValidator),
         sets: v.array(
           v.object({
             reps: v.number(),

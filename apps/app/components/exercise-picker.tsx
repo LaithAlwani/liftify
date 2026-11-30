@@ -1,20 +1,18 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { MagnifyingGlass, X, Plus, Barbell, Info, Check } from "@phosphor-icons/react";
+import { X, Plus, Barbell, Info, Check } from "@phosphor-icons/react";
 import { ExerciseDetailModal } from "@/components/exercise-detail-modal";
+import { ExerciseFilterBar } from "@/components/exercise-filter-bar";
+import { filterExercises, formatEquipment } from "@/lib/exercise-filters";
 
 // The steel diagonal-hatch tile shown when an exercise has no image.
 const tileGradientStyle = {
-  background: "repeating-linear-gradient(45deg,#1c1c22 0 6px,#17171b 6px 12px)",
+  background: "repeating-linear-gradient(45deg,#243045 0 6px,#1e293b 6px 12px)",
 };
-
-const inputBase =
-  "rounded-xl border border-border bg-background px-3 text-base text-foreground " +
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 // The library exercise picker: search + muscle/equipment filters + a scrollable
 // list, plus an "add as custom" affordance for names not in the library. Shared
@@ -34,35 +32,20 @@ export function ExercisePicker({
   addLabel?: string;
 }) {
   const allExercises = useQuery(api.exercises.list, {});
+  const me = useQuery(api.users.me, {});
   const [search, setSearch] = useState("");
-  const [group, setGroup] = useState<string | null>(null);
-  const [equip, setEquip] = useState<string | null>(null);
+  const [muscleFilter, setMuscleFilter] = useState<string | null>(null);
+  // Default to the user's own equipment (set in Settings) when they have any.
+  const [onlyMyEquipment, setOnlyMyEquipment] = useState(true);
   const [detailId, setDetailId] = useState<Id<"exercises"> | null>(null);
 
-  const groups = useMemo(() => {
-    if (!allExercises) return [];
-    return [
-      ...new Set(
-        allExercises.map((e) => e.muscleGroup).filter((g): g is string => !!g),
-      ),
-    ].sort();
-  }, [allExercises]);
-  const equipments = useMemo(() => {
-    if (!allExercises) return [];
-    return [
-      ...new Set(
-        allExercises.map((e) => e.equipment).filter((g): g is string => !!g),
-      ),
-    ].sort();
-  }, [allExercises]);
-
-  const term = search.trim().toLowerCase();
-  const visibleExercises = (allExercises ?? []).filter(
-    (e) =>
-      (!group || e.muscleGroup === group) &&
-      (!equip || e.equipment === equip) &&
-      (!term || e.name.toLowerCase().includes(term)),
-  );
+  const ownedEquipment = me?.equipment ?? [];
+  const hasEquipmentPreference = ownedEquipment.length > 0;
+  const visibleExercises = filterExercises(allExercises ?? [], {
+    searchText: search,
+    muscleFilter,
+    ownedEquipment: onlyMyEquipment ? ownedEquipment : [],
+  });
 
   const customName = search.trim();
   const showAddCustom =
@@ -97,59 +80,27 @@ export function ExercisePicker({
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between gap-2 border-b border-border p-4">
-            <h2 className="font-display text-lg font-black">Add exercise</h2>
+            <h2 className="font-display text-lg font-bold">Add exercise</h2>
             <button
               onClick={close}
               aria-label="Close"
-              className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="flex size-11 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <X className="size-5" />
             </button>
           </div>
 
           <div className="flex flex-col gap-3 p-4 pb-3">
-            <div className="relative">
-              <MagnifyingGlass className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search exercises…"
-                autoFocus
-                className={`h-11 w-full pl-9 pr-4 ${inputBase} rounded-full`}
-              />
-            </div>
-
-            {/* Muscle-group pills — scroll horizontally */}
-            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <FilterPill active={group === null} onClick={() => setGroup(null)}>
-                All muscles
-              </FilterPill>
-              {groups.map((g) => (
-                <FilterPill
-                  key={g}
-                  active={group === g}
-                  onClick={() => setGroup(group === g ? null : g)}
-                >
-                  {g}
-                </FilterPill>
-              ))}
-            </div>
-
-            {/* Equipment pills */}
-            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <FilterPill active={equip === null} onClick={() => setEquip(null)}>
-                All equipment
-              </FilterPill>
-              {equipments.map((g) => (
-                <FilterPill
-                  key={g}
-                  active={equip === g}
-                  onClick={() => setEquip(equip === g ? null : g)}
-                >
-                  {g}
-                </FilterPill>
-              ))}
-            </div>
+            <ExerciseFilterBar
+              searchText={search}
+              onSearchTextChange={setSearch}
+              muscleFilter={muscleFilter}
+              onMuscleFilterChange={setMuscleFilter}
+              hasEquipmentPreference={hasEquipmentPreference}
+              onlyMyEquipment={onlyMyEquipment}
+              onOnlyMyEquipmentChange={setOnlyMyEquipment}
+              autoFocus
+            />
           </div>
 
           <div className="flex-1 overflow-y-auto px-4 pb-4">
@@ -203,14 +154,13 @@ export function ExercisePicker({
                           </span>
                         )}
                         <span className="flex min-w-0 flex-col">
-                          <span className="truncate font-display font-extrabold">
+                          <span className="truncate font-display font-semibold">
                             {ex.name}
                           </span>
-                          {ex.muscleGroup && (
-                            <span className="mono-label text-[10px] text-muted-foreground">
-                              {ex.muscleGroup}
-                            </span>
-                          )}
+                          <span className="text-sm text-muted-foreground">
+                            {formatEquipment(ex.equipment)}
+                            {ex.level === "beginner" ? " · Beginner" : ""}
+                          </span>
                         </span>
                       </button>
                       {ex.hasDetail && (
@@ -219,7 +169,7 @@ export function ExercisePicker({
                           onClick={() => setDetailId(ex._id)}
                           aria-label={`How to do ${ex.name}`}
                           title="How-to & instructions"
-                          className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-accent-strong"
+                          className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-accent-strong"
                         >
                           <Info className="size-5" />
                         </button>
@@ -237,7 +187,8 @@ export function ExercisePicker({
                 })}
                 {visibleExercises.length === 0 && (
                   <p className="px-1 text-sm text-muted-foreground">
-                    No matches — type a name and add it as custom.
+                    No moves match. Try removing a filter, or type a name to
+                    add your own.
                   </p>
                 )}
               </ul>
@@ -254,28 +205,5 @@ export function ExercisePicker({
         addLabel={addLabel}
       />
     </>
-  );
-}
-
-function FilterPill({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-medium capitalize transition-colors ${
-        active
-          ? "border-accent bg-accent text-accent-foreground"
-          : "border-border text-muted-foreground hover:text-foreground"
-      }`}
-    >
-      {children}
-    </button>
   );
 }

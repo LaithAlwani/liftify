@@ -34,16 +34,16 @@ export function StartWorkoutHero({
       />
       <span className="relative text-left">
         <span className="mono-label text-label font-semibold opacity-70">
-          READY WHEN YOU ARE
+          Ready when you are
         </span>
         <span
-          className={`mt-1 block font-display font-black italic uppercase leading-none tracking-tight ${
+          className={`mt-1 block font-display font-bold italic leading-none tracking-tight ${
             isMobile ? "text-3xl" : "text-2xl"
           }`}
         >
-          START
+          Start
           <br />
-          WORKOUT
+          workout
         </span>
       </span>
       <span

@@ -4,18 +4,18 @@ import type { ReactNode } from "react";
 export function RailStat({
   label,
   value,
-  spark = false,
+  gentle = false,
   icon,
 }: {
   label: string;
   value: ReactNode;
-  spark?: boolean;
+  gentle?: boolean;
   icon?: ReactNode;
 }) {
-  const wrapStyles = spark
-    ? "border-spark/40 bg-spark/[0.08]"
+  const wrapStyles = gentle
+    ? "border-gentle/40 bg-gentle/[0.08]"
     : "border-border bg-card";
-  const labelStyles = spark ? "text-spark-lite" : "text-muted-foreground";
+  const labelStyles = gentle ? "text-gentle-lite" : "text-muted-foreground";
   return (
     <div
       className={`flex items-center justify-between rounded-field border px-3.5 py-3 ${wrapStyles}`}
@@ -27,7 +27,7 @@ export function RailStat({
         {label}
       </span>
       <span
-        className={`font-display text-xl font-black ${spark ? "text-spark" : ""}`}
+        className={`font-display text-xl font-bold ${gentle ? "text-gentle" : ""}`}
       >
         {value}
       </span>

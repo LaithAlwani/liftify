@@ -62,7 +62,7 @@ export function Modal({
       >
         {title && (
           <div className="flex items-center justify-between gap-2 border-b border-border p-4">
-            <h2 className="font-display text-lg font-black">{title}</h2>
+            <h2 className="font-display text-lg font-bold">{title}</h2>
             <button
               type="button"
               onClick={onClose}

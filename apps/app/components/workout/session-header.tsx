@@ -28,7 +28,8 @@ export function SessionHeader({
   paused: boolean;
   onBack: () => void;
   onToggleClock: () => void;
-  onOpenPlateCalculator: () => void;
+  // Omitted for non-barbell users: the button is hidden.
+  onOpenPlateCalculator?: () => void;
 }) {
   return (
     <header className="flex items-start justify-between gap-3">
@@ -47,7 +48,7 @@ export function SessionHeader({
               value={name}
               onChange={(event) => onNameChange(event.target.value)}
               aria-label="Workout name"
-              className="min-w-0 flex-1 bg-transparent font-display text-2xl font-black uppercase tracking-tight focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent font-display text-2xl font-bold tracking-tight focus:outline-none"
             />
             <PencilSimple className="size-4 shrink-0 text-dim" />
           </div>
@@ -79,15 +80,17 @@ export function SessionHeader({
             )}
           </button>
         )}
-        <button
-          type="button"
-          onClick={onOpenPlateCalculator}
-          aria-label="Plate calculator"
-          title="Plate calculator"
-          className="flex size-10 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        >
-          <Barbell weight="bold" className="size-5" />
-        </button>
+        {onOpenPlateCalculator && (
+          <button
+            type="button"
+            onClick={onOpenPlateCalculator}
+            aria-label="Plate calculator"
+            title="Plate calculator"
+            className="flex size-11 cursor-pointer items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <Barbell weight="bold" className="size-5" />
+          </button>
+        )}
       </div>
     </header>
   );

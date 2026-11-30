@@ -50,7 +50,7 @@ export default function TemplatesPage() {
   return (
     <div className="container-page flex max-w-2xl flex-col gap-5 py-8">
       <PageHeader
-        eyebrow="QUICK-START DAYS"
+        eyebrow="Quick-start days"
         title="Templates"
         action={
           templates !== undefined && (
@@ -104,7 +104,7 @@ export default function TemplatesPage() {
           ) : (
             <Link href="/templates/new" className={dashedAddStyles}>
               <Plus weight="bold" className="size-4" />
-              <span className="mono-label text-xs">NEW TEMPLATE</span>
+              <span className="mono-label text-xs">New template</span>
             </Link>
           )}
         </div>

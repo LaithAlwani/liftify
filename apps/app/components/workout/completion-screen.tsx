@@ -9,7 +9,7 @@ export type CompletionStats = {
   durationSec?: number;
 };
 
-const statValueStyles = "font-display text-2xl font-black tabular-nums";
+const statValueStyles = "font-display text-2xl font-bold tabular-nums";
 const statLabelStyles = "mono-label text-label text-muted-foreground";
 
 function Stat({ value, label }: { value: string | number; label: string }) {
@@ -38,7 +38,7 @@ export function CompletionScreen({
           <span className="flex size-16 items-center justify-center rounded-full bg-accent/15 text-accent">
             <FlagCheckered weight="fill" className="size-8" />
           </span>
-          <h1 className="font-display text-3xl font-black uppercase italic tracking-tight">
+          <h1 className="font-display text-3xl font-bold tracking-tight">
             Workout complete
           </h1>
           <p className={statLabelStyles}>{workoutName}</p>
@@ -48,12 +48,12 @@ export function CompletionScreen({
           <div className="grid grid-cols-3 gap-3 text-center">
             <Stat
               value={stats.exercises}
-              label={stats.exercises === 1 ? "EXERCISE" : "EXERCISES"}
+              label={stats.exercises === 1 ? "Exercise" : "Exercises"}
             />
-            <Stat value={stats.sets} label={stats.sets === 1 ? "SET" : "SETS"} />
+            <Stat value={stats.sets} label={stats.sets === 1 ? "Set" : "Sets"} />
             <Stat
               value={stats.durationSec ? fmtDuration(stats.durationSec) : "—"}
-              label="DURATION"
+              label="Duration"
             />
           </div>
         </Card>

@@ -47,7 +47,7 @@ export function ExerciseDetailModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2 border-b border-border p-4">
-          <h2 className="truncate font-display text-lg font-black">
+          <h2 className="truncate font-display text-lg font-bold">
             {detail?.name ?? "Exercise"}
           </h2>
           <button

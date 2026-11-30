@@ -26,7 +26,7 @@ export function ModeControl({
         ? `Weight adds on top of your body weight (${round1(bodyWeight)} ${unit})`
         : "Log any weight added on top of bodyweight (0 = just you)"
       : kind === "dumbbell"
-        ? "Enter one dumbbell's weight — both hands count toward volume"
+        ? "Enter one dumbbell's weight — both hands count toward your total"
         : null;
   return (
     <div className="flex flex-col gap-1.5 px-4 pt-3">
@@ -38,7 +38,7 @@ export function ModeControl({
               key={option.label}
               type="button"
               onClick={() => onChange(option.key)}
-              className={`flex-1 rounded-full px-2 py-1.5 font-mono text-label font-semibold uppercase tracking-[0.04em] transition-colors ${
+              className={`flex-1 rounded-full px-2 py-1.5 text-label font-semibold transition-colors ${
                 active
                   ? "bg-accent text-accent-foreground"
                   : "text-muted-foreground hover:text-foreground"

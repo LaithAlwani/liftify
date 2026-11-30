@@ -3,7 +3,7 @@ import { Barbell } from "@phosphor-icons/react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { weekdayLabel } from "@/lib/date";
 
-const RECENT_COUNT = 3;
+const RECENT_COUNT = 4;
 
 type RecentWorkout = {
   _id: string;
@@ -25,13 +25,13 @@ export function RecentWorkouts({ workouts }: { workouts: RecentWorkout[] }) {
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <p className="mono-label text-label text-muted-foreground">Recent</p>
+        <h2 className="font-display text-xl font-bold">Recent workouts</h2>
         {workouts.length > 0 && (
           <Link
             href="/history"
-            className="font-mono text-label-lg text-accent hover:underline"
+            className="flex min-h-11 items-center text-sm font-semibold text-accent hover:underline"
           >
-            See all
+            All workouts
           </Link>
         )}
       </div>
@@ -40,10 +40,10 @@ export function RecentWorkouts({ workouts }: { workouts: RecentWorkout[] }) {
         <EmptyState
           icon={<Barbell weight="fill" className="size-5" />}
           title="No workouts yet"
-          description="Tap Start workout to log your first one."
+          description="Start a workout from the Today tab and it will show up here."
         />
       ) : (
-        <ul className="grid gap-2 lg:grid-cols-3">
+        <ul className="flex flex-col gap-2">
           {recentWorkouts.map((workout, index) => {
             const exerciseNames = workout.exercises
               .map((exercise) => exercise.name)
@@ -57,19 +57,19 @@ export function RecentWorkouts({ workouts }: { workouts: RecentWorkout[] }) {
                 >
                   <span className={`w-[3px] self-stretch rounded-full ${accentBar}`} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-display text-sm font-extrabold">
+                    <span className="block truncate font-display text-base font-semibold">
                       {workout.name}
                     </span>
-                    <span className="block truncate font-mono text-label uppercase tracking-wide text-muted-foreground">
+                    <span className="block truncate text-sm text-muted-foreground">
                       {exerciseNames}
                     </span>
                   </span>
                   <span className="shrink-0 text-right">
-                    <span className="block font-mono text-label-lg text-bright">
+                    <span className="block text-label-lg text-bright">
                       {weekdayLabel(workout.date)}
                     </span>
                     {workout.durationSec ? (
-                      <span className="font-mono text-label text-dim">
+                      <span className="text-label text-dim">
                         {fmtTime(workout.durationSec)}
                       </span>
                     ) : null}

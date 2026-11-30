@@ -116,7 +116,7 @@ export default function WorkoutDetailPage() {
         </p>
         <Link
           href="/history"
-          className="mt-3 inline-block font-display text-lg font-black text-accent"
+          className="mt-3 inline-block font-display text-lg font-bold text-accent"
         >
           Back to history
         </Link>
@@ -156,10 +156,10 @@ export default function WorkoutDetailPage() {
 
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="font-display text-3xl font-black md:text-4xl">
+          <h1 className="font-display text-3xl font-bold md:text-4xl">
             {workout.name}
           </h1>
-          <p className="mt-1 font-mono text-xs text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             {dateLine}
           </p>
         </div>
@@ -188,17 +188,17 @@ export default function WorkoutDetailPage() {
           className={buttonClass("display", "lg", "flex-1")}
         >
           <ArrowsClockwise weight="bold" className="size-5" />
-          REPEAT THIS WORKOUT
+          Repeat this workout
         </Link>
         <Button
           type="button"
           variant="secondary"
           size="lg"
           onClick={openSaveAsTemplate}
-          className="font-display !font-black italic tracking-tight"
+          className="font-display !font-bold tracking-tight"
         >
           <Cards weight="bold" className="size-5" />
-          SAVE AS TEMPLATE
+          Save as plan
         </Button>
       </div>
 
@@ -214,7 +214,7 @@ export default function WorkoutDetailPage() {
           icon={<Stack weight="bold" className="size-3" />}
         />
         <StatCard
-          label="Volume"
+          label="Total lifted"
           value={totalVolume}
           unit={unit}
           icon={<ChartBar weight="bold" className="size-3" />}
@@ -224,7 +224,7 @@ export default function WorkoutDetailPage() {
       <div className="flex flex-col gap-3">
         {workout.exercises.map((exercise, exerciseIndex) => (
           <Card key={exerciseIndex} className="p-4">
-            <p className="font-display text-base font-extrabold">
+            <p className="font-display text-base font-semibold">
               {exercise.name}
             </p>
             <ul className="mt-3 flex flex-col gap-1.5">

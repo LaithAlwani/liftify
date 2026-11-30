@@ -14,25 +14,25 @@ const base =
   "transition-[background-color,transform,border-color,filter] duration-150 " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
   "focus-visible:ring-offset-2 focus-visible:ring-offset-background " +
-  "active:translate-y-px disabled:pointer-events-none disabled:opacity-50";
+  "cursor-pointer active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-accent-foreground hover:brightness-105",
+  primary: "bg-accent text-accent-foreground hover:bg-accent-strong",
   secondary: "border border-border bg-card text-foreground hover:bg-muted",
   ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
   danger: "bg-danger-strong text-white hover:brightness-110",
   "danger-outline":
     "border border-danger/40 text-danger hover:bg-danger/10",
-  // The loud volt "hero" CTA — Archivo-black italic. Consolidates the bespoke
-  // display buttons re-created on home, workout detail, template card, etc.
+  // The big emerald "hero" CTA (Start workout, Finish, etc.).
   display:
-    "bg-accent text-accent-foreground font-display !font-black italic tracking-tight hover:brightness-105",
+    "bg-accent text-accent-foreground font-display !font-bold tracking-tight hover:bg-accent-strong",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-4 text-sm",
-  md: "h-11 px-5 text-sm",
-  lg: "h-12 px-7 text-base",
+  // Every size meets the 44px touch-target minimum so beginners never miss a tap.
+  sm: "h-11 px-4 text-sm",
+  md: "h-12 px-5 text-base",
+  lg: "h-14 px-7 text-lg",
 };
 
 export function buttonClass(

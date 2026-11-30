@@ -36,12 +36,12 @@ export function TemplateCard({
   return (
     <Card className="flex flex-col gap-3 p-4">
       <div className="min-w-0">
-        <h2 className="truncate font-display text-lg font-black uppercase tracking-tight">
+        <h2 className="truncate font-display text-lg font-bold tracking-tight">
           {template.name}
         </h2>
         <p className="mono-label mt-0.5 flex items-center gap-1.5 text-label text-muted-foreground">
           <Barbell weight="bold" className="size-3" />
-          {exerciseCount} {exerciseCount === 1 ? "EXERCISE" : "EXERCISES"}
+          {exerciseCount} {exerciseCount === 1 ? "exercise" : "exercises"}
         </p>
       </div>
 
@@ -53,7 +53,7 @@ export function TemplateCard({
           className={buttonClass("display", "md", "flex-1")}
         >
           <Play weight="fill" className="size-4" />
-          START
+          Start
         </Link>
         <Link
           href={`/templates/${template._id}`}

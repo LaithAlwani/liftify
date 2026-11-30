@@ -4,7 +4,7 @@ type Variant = "ghost" | "danger";
 type Size = "sm" | "md";
 
 const base =
-  "flex shrink-0 items-center justify-center rounded-full transition-colors " +
+  "flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
   "disabled:pointer-events-none disabled:opacity-50";
 
@@ -13,11 +13,10 @@ const variants: Record<Variant, string> = {
   danger: "text-muted-foreground hover:bg-danger/10 hover:text-danger",
 };
 
-// md = 44px (default, meets the iOS touch-target guideline); sm = 36px only for
-// genuinely dense toolbars.
+// Both sizes meet the 44px touch-target minimum; md is a roomier 48px.
 const sizes: Record<Size, string> = {
-  sm: "size-9",
-  md: "size-11",
+  sm: "size-11",
+  md: "size-12",
 };
 
 // A consistent circular icon button — use for inline actions like delete/remove.

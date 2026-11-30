@@ -26,7 +26,8 @@ Both live in one npm-workspaces monorepo (GitHub `fitness-tracker`). See the roo
 - **Clerk** auth via `@clerk/nextjs` (`ClerkProvider` in the root layout).
 - **Convex** database via `convex/react` + `ConvexProviderWithClerk`.
 - A minimal online-first **service worker** (`public/sw.js`) for install + fast loads. **No push notifications.**
-- **@phosphor-icons/react** for icons. **Geist / Geist Mono** via `next/font/google`.
+- **@phosphor-icons/react** for icons. **Barlow / Barlow Condensed** (+ Geist Mono for timers) via `next/font/google`.
+- **Design: "Calm Performance"**, beginner-first. Dark slate surfaces, an emerald `accent` for actions/progress, and an amber `gentle` accent for swaps/comfort/streaks (tokens in `app/globals.css`). Sentence-case copy, no jargon ("personal best", not "PR"), 44px+ touch targets, labels ≥12px, `prefers-reduced-motion` respected.
 - **Plain npm workspaces** — this app is the `apps/app` workspace in the monorepo. No Turborepo. `npm install` runs once at the repo root and hoists a single `node_modules`.
 
 ### Project layout
@@ -35,7 +36,7 @@ Both live in one npm-workspaces monorepo (GitHub `fitness-tracker`). See the roo
 apps/app/                        the PWA workspace (this package)
 ├── app/                         App Router routes
 │   ├── (auth)/                  sign-in, sign-up, sso-callback (custom Clerk forms)
-│   ├── (app)/                   home, workout/new, workout/[id], history, progress, body, templates, settings
+│   ├── (app)/                   today (/), workout/new, workout/[id], library, history, progress, body, templates, settings
 │   ├── api/                     route handlers (e.g. delete-account)
 │   ├── layout.tsx               ClerkProvider + Providers + service-worker registration
 │   ├── providers.tsx            ConvexProviderWithClerk
@@ -51,7 +52,7 @@ apps/app/                        the PWA workspace (this package)
 
 ### Backend (Convex) — 5 tables, free app
 
-`users` (profile + units/weeklyGoal/restSeconds/bodyWeight, **no billing fields**), `exercises` (seeded read-only library, enriched from the public-domain **Free Exercise DB**), `workouts` (per-set `{reps, weight}` arrays + `durationSec`), `templates` (reusable quick-start "days", **capped at 5 per user**), `checkins` (rest/cardio/stretching recovery — feeds streaks), `bodyEntries` (weight + optional measurements). There is no `http.ts`, no crons, no admin role.
+`users` (profile + units/weeklyGoal/restSeconds/bodyWeight/goalWeight + beginner prefs `equipment[]`/`sensitiveAreas[]`, **no billing fields**), `exercises` (seeded read-only library, enriched from the public-domain **Free Exercise DB**), `workouts` (per-set `{reps, weight}` arrays + `durationSec` + optional per-exercise `comfort` great|tight|skip), `templates` (reusable quick-start "days", **capped at 5 per user**), `checkins` (rest/cardio/stretching recovery — feeds streaks), `bodyEntries` (weight + optional measurements). `convex/swaps.ts` suggests "gentler move" alternatives (curated map first, then same-muscle beginner moves filtered by the user's equipment and sensitive areas). There is no `http.ts`, no crons, no admin role.
 
 ### Project structure rules
 
@@ -82,7 +83,7 @@ Run `npm run dev` and `npm run convex` in two terminals during development (or f
 ### Hard "don't"s (deferred, not forgotten)
 
 - **No billing / Stripe / paywall yet.** The app is free. Billing arrives with the paid AI tier (`PLAN.md` §5).
-- **Nav is 4 tabs** (Home, Log, History, Progress). Body is reached from Progress, Templates from Home — via `alsoActiveFor` in `components/app-shell.tsx`. Home is deliberately slim (start button, quick-start templates, week/streak, last 3 workouts); charts live on Progress.
+- **Nav is 4 tabs** (Today, Workout, Library, Progress). Body + History are reached from Progress, Templates ("plans") from Today, via `alsoActiveFor` in `components/app-shell.tsx`. Today is deliberately slim (Up Next card, weekly ring + streak, body-weight trend); charts, milestones and recent workouts live on Progress.
 - **Removed on purpose (simplification):** admin portal, affiliate shop/gear, push + in-app notifications, onboarding wizard, install prompt, starter-day presets, home dashboard charts, body diagram. Don't reintroduce them without asking.
 - **No gamification.** XP/levels/achievements/quests were removed — don't reintroduce them.
 - **No HealthKit / Google Fit, no offline writes** in this version. (Workout **templates** now exist — reusable quick-start days, capped at 5 per user.)

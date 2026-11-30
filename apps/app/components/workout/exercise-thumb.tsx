@@ -2,7 +2,7 @@ import { Barbell } from "@phosphor-icons/react";
 
 // The steel diagonal-hatch tile used behind an exercise with no image.
 const tileGradientStyle = {
-  background: "repeating-linear-gradient(45deg,#1c1c22 0 6px,#17171b 6px 12px)",
+  background: "repeating-linear-gradient(45deg,#243045 0 6px,#1e293b 6px 12px)",
 };
 
 // The diagonal-hatch tile (or the real image) shown beside an exercise name.
@@ -13,7 +13,7 @@ export function ExerciseThumb({
   image?: string;
   size: "sm" | "lg";
 }) {
-  const sizeClass = size === "lg" ? "size-11" : "size-10";
+  const sizeClass = size === "lg" ? "size-16" : "size-12";
   if (image) {
     return (
       // eslint-disable-next-line @next/next/no-img-element

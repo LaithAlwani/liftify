@@ -96,6 +96,7 @@ export const setUnits = mutation({
     await ctx.db.patch(user._id, {
       units,
       ...(user.bodyWeight ? { bodyWeight: conv(user.bodyWeight) } : {}),
+      ...(user.goalWeight ? { goalWeight: conv(user.goalWeight) } : {}),
     });
   },
 });
@@ -118,6 +119,32 @@ export const setPreferences = mutation({
     }
     if (bodyWeight !== undefined) {
       patch.bodyWeight = Math.max(0, round1(bodyWeight));
+    }
+    await ctx.db.patch(user._id, patch);
+  },
+});
+
+// Save beginner preferences: owned equipment, areas to be gentle with, and the
+// body-weight goal. Pass `goalWeight: 0` to clear the goal.
+export const setBeginnerPreferences = mutation({
+  args: {
+    equipment: v.optional(v.array(v.string())),
+    sensitiveAreas: v.optional(v.array(v.string())),
+    goalWeight: v.optional(v.number()),
+  },
+  handler: async (ctx, { equipment, sensitiveAreas, goalWeight }) => {
+    const user = await getCurrentUserOrThrow(ctx);
+    const patch: {
+      equipment?: string[];
+      sensitiveAreas?: string[];
+      goalWeight?: number | undefined;
+    } = {};
+    if (equipment !== undefined) patch.equipment = equipment.slice(0, 20);
+    if (sensitiveAreas !== undefined) {
+      patch.sensitiveAreas = sensitiveAreas.slice(0, 10);
+    }
+    if (goalWeight !== undefined) {
+      patch.goalWeight = goalWeight > 0 ? round1(goalWeight) : undefined;
     }
     await ctx.db.patch(user._id, patch);
   },

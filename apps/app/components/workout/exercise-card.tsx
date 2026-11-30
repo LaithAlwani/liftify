@@ -1,12 +1,31 @@
-import { CaretDown, Plus, Trash, Trophy } from "@phosphor-icons/react";
+"use client";
+
+import { useState } from "react";
+import {
+  ArrowsClockwise,
+  CaretDown,
+  Plus,
+  Trash,
+  Trophy,
+} from "@phosphor-icons/react";
 import type { Id } from "@/convex/_generated/dataModel";
 import { IconButton } from "@/components/ui/icon-button";
 import { ExerciseThumb } from "@/components/workout/exercise-thumb";
 import { HowToButton } from "@/components/workout/how-to-button";
+import { ComfortCheck } from "@/components/workout/comfort-check";
+import { FormPanel } from "@/components/workout/form-panel";
 import { ModeControl } from "@/components/workout/mode-control";
+import { SwapSheet } from "@/components/workout/swap-sheet";
 import { DoneSetRow, OpenSetRow } from "@/components/workout/set-rows";
 import type { Kind } from "@/lib/prs";
-import { round1, toNum, type Entry, type SetRow } from "@/lib/workout-session";
+import { formatEquipment } from "@/lib/exercise-filters";
+import {
+  round1,
+  toNum,
+  type Comfort,
+  type Entry,
+  type SetRow,
+} from "@/lib/workout-session";
 
 export type ExerciseMeta = {
   id: Id<"exercises">;
@@ -20,7 +39,11 @@ const collapsedRowStyles =
   "scroll-mt-24 flex items-center gap-3 rounded-card border border-border bg-card p-4";
 const activeCardStyles =
   "scroll-mt-24 overflow-hidden rounded-card border border-border-strong bg-card";
-const columnHeadStyles = "mono-label text-label text-dim";
+const columnHeadStyles = "text-label font-medium text-dim";
+const swapButtonStyles =
+  "flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-gentle/40 px-3.5 text-sm font-semibold text-gentle-lite transition-colors hover:bg-gentle/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const addSetButtonStyles =
+  "flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-border-strong px-3.5 text-sm font-semibold text-accent transition-colors hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 type ExerciseCardProps = {
   entry: Entry;
@@ -40,6 +63,8 @@ type ExerciseCardProps = {
   onSetDone: (setId: string, done: boolean) => void;
   onUpdateSet: (setId: string, patch: Partial<SetRow>) => void;
   onRemoveSet: (setId: string) => void;
+  onSwap: (newExerciseName: string) => void;
+  onSetComfort: (comfort: Comfort) => void;
 };
 
 export function ExerciseCard(props: ExerciseCardProps) {
@@ -48,11 +73,15 @@ export function ExerciseCard(props: ExerciseCardProps) {
   return <ActiveCard {...props} />;
 }
 
+function capitalize(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 function tagLineFor(meta?: ExerciseMeta) {
-  return [meta?.equipment, meta?.muscleGroup]
-    .filter(Boolean)
-    .join(" · ")
-    .toUpperCase();
+  if (!meta) return "";
+  const parts = [formatEquipment(meta.equipment)];
+  if (meta.muscleGroup) parts.push(capitalize(meta.muscleGroup));
+  return parts.join(" · ");
 }
 
 // Before the workout starts: a compact row with a remove button.
@@ -62,7 +91,7 @@ function PlanningRow({ entry, meta, onRemove, onShowDetail }: ExerciseCardProps)
     <div id={`ex-${entry.id}`} className={collapsedRowStyles}>
       <ExerciseThumb image={meta?.image} size="sm" />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-display text-sm font-extrabold">
+        <span className="truncate font-display text-sm font-semibold">
           {entry.name}
         </span>
         {tagLine && (
@@ -91,8 +120,7 @@ function CollapsedRow({ entry, meta, onToggle, onShowDetail }: ExerciseCardProps
   const setCount = entry.sets.length;
   const doneCount = entry.sets.filter((set) => set.done).length;
   const totalReps = entry.sets.reduce((sum, set) => sum + toNum(set.reps), 0);
-  const summary =
-    doneCount === setCount ? `${totalReps} REPS` : "UP NEXT";
+  const summary = doneCount === setCount ? `${totalReps} reps done` : "Up next";
 
   return (
     <div id={`ex-${entry.id}`} className={collapsedRowStyles}>
@@ -104,11 +132,11 @@ function CollapsedRow({ entry, meta, onToggle, onShowDetail }: ExerciseCardProps
       >
         <ExerciseThumb image={meta?.image} size="sm" />
         <span className="flex min-w-0 flex-col">
-          <span className="truncate font-display text-sm font-extrabold">
+          <span className="truncate font-display text-sm font-semibold">
             {entry.name}
           </span>
           <span className="mono-label text-label text-muted-foreground">
-            {setCount} {setCount === 1 ? "SET" : "SETS"} · {summary}
+            {setCount} {setCount === 1 ? "set" : "sets"} · {summary}
           </span>
         </span>
       </button>
@@ -120,7 +148,7 @@ function CollapsedRow({ entry, meta, onToggle, onShowDetail }: ExerciseCardProps
         onClick={onToggle}
         aria-label="Expand exercise"
         aria-expanded={false}
-        className="shrink-0 text-dim transition-colors hover:text-foreground"
+        className="flex size-11 shrink-0 cursor-pointer items-center justify-center text-dim transition-colors hover:text-foreground"
       >
         <CaretDown weight="bold" className="size-5" />
       </button>
@@ -144,15 +172,20 @@ function ActiveCard({
   onSetDone,
   onUpdateSet,
   onRemoveSet,
+  onSwap,
+  onSetComfort,
 }: ExerciseCardProps) {
+  const [isSwapOpen, setIsSwapOpen] = useState(false);
   const tagLine = tagLineFor(meta);
-  const repsColumnLabel = entry.kind === "dumbbell" ? "REPS / SIDE" : "REPS";
+  const repsColumnLabel = entry.kind === "dumbbell" ? "Reps each side" : "Reps";
   const weightColumnLabel =
     entry.kind === "bodyweight"
-      ? "+ ADDED"
+      ? `Added (${unit})`
       : entry.kind === "dumbbell"
-        ? "PER HAND"
-        : "WEIGHT";
+        ? `Per hand (${unit})`
+        : `Weight (${unit})`;
+  const hasDoneSet = entry.sets.some((set) => set.done);
+  const allSetsDone = entry.sets.length > 0 && entry.sets.every((set) => set.done);
 
   return (
     <div id={`ex-${entry.id}`} className={activeCardStyles}>
@@ -164,7 +197,7 @@ function ActiveCard({
           aria-expanded
           className="flex min-w-0 flex-1 flex-col text-left"
         >
-          <span className="truncate font-display text-base font-extrabold">
+          <span className="truncate font-display text-base font-semibold">
             {entry.name}
           </span>
           {tagLine && (
@@ -174,10 +207,10 @@ function ActiveCard({
           )}
         </button>
         {bestWeight !== undefined && (
-          <span className="flex shrink-0 items-center gap-1.5 rounded-lg border border-spark/40 bg-spark/10 px-2 py-1">
-            <Trophy weight="fill" className="size-3 text-spark" />
-            <span className="mono-label text-label text-spark-lite">
-              BEST {round1(bestWeight)}
+          <span className="flex shrink-0 items-center gap-1.5 rounded-lg border border-gentle/40 bg-gentle/10 px-2 py-1">
+            <Trophy weight="fill" className="size-3 text-gentle" />
+            <span className="text-label font-medium text-gentle-lite">
+              Best {round1(bestWeight)}
             </span>
           </span>
         )}
@@ -189,11 +222,13 @@ function ActiveCard({
           onClick={onToggle}
           aria-label="Collapse exercise"
           aria-expanded
-          className="shrink-0 text-dim transition-colors hover:text-foreground"
+          className="flex size-11 shrink-0 cursor-pointer items-center justify-center text-dim transition-colors hover:text-foreground"
         >
           <CaretDown weight="bold" className="size-5 rotate-180" />
         </button>
       </div>
+
+      <FormPanel exerciseName={entry.name} />
 
       <ModeControl
         kind={entry.kind}
@@ -202,16 +237,21 @@ function ActiveCard({
         onChange={onChangeKind}
       />
 
-      <div className="flex items-center gap-3 px-4 pb-1.5 pt-3">
-        <span className={`${columnHeadStyles} w-7`}>SET</span>
-        <span className={`${columnHeadStyles} flex-1 text-center`}>
-          {repsColumnLabel}
-        </span>
-        <span className={`${columnHeadStyles} flex-1 text-center`}>
-          {weightColumnLabel}
-        </span>
-        <span className={`${columnHeadStyles} w-9 text-right`}>DONE</span>
-      </div>
+      {/* Column labels for the finished-set rows above the active set. */}
+      {hasDoneSet ? (
+        <div className="flex items-center gap-3 px-4 pb-1 pt-3">
+          <span className={`${columnHeadStyles} w-7`}>Set</span>
+          <span className={`${columnHeadStyles} flex-1 text-center`}>
+            {repsColumnLabel}
+          </span>
+          <span className={`${columnHeadStyles} flex-1 text-center`}>
+            {weightColumnLabel}
+          </span>
+          <span className={`${columnHeadStyles} w-11 text-right`}>Done</span>
+        </div>
+      ) : (
+        <div className="h-3" />
+      )}
 
       {entry.sets.map((set, index) =>
         set.done ? (
@@ -230,6 +270,8 @@ function ActiveCard({
             previousSet={index > 0 ? entry.sets[index - 1] : null}
             bestWeight={bestWeight}
             weightStep={weightStep}
+            repsLabel={repsColumnLabel}
+            weightLabel={weightColumnLabel}
             canRemove={entry.sets.length > 1}
             onChange={(patch) => onUpdateSet(set.id, patch)}
             onDone={() => onSetDone(set.id, true)}
@@ -238,26 +280,41 @@ function ActiveCard({
         ),
       )}
 
-      <div className="flex items-center justify-between gap-2 px-4 pb-4 pt-1">
+      {allSetsDone && <ComfortCheck value={entry.comfort} onChange={onSetComfort} />}
+
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-4 pt-1">
         <button
           type="button"
           onClick={onRemove}
           aria-label={`Remove ${entry.name}`}
           title="Remove exercise"
-          className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-medium text-dim transition-colors hover:bg-danger/10 hover:text-danger"
+          className="flex h-11 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-dim transition-colors hover:bg-danger/10 hover:text-danger"
         >
           <Trash weight="bold" className="size-4" />
           Remove
         </button>
-        <button
-          type="button"
-          onClick={onAddSet}
-          className="mono-label flex items-center gap-1.5 rounded-full border border-border-strong px-3.5 py-2 text-label-lg text-accent transition-colors hover:bg-accent/10"
-        >
-          <Plus weight="bold" className="size-3.5" />
-          ADD SET
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsSwapOpen(true)}
+            className={swapButtonStyles}
+          >
+            <ArrowsClockwise weight="bold" className="size-4" />
+            Gentler move
+          </button>
+          <button type="button" onClick={onAddSet} className={addSetButtonStyles}>
+            <Plus weight="bold" className="size-4" />
+            Add set
+          </button>
+        </div>
       </div>
+
+      <SwapSheet
+        open={isSwapOpen}
+        exerciseName={entry.name}
+        onClose={() => setIsSwapOpen(false)}
+        onPick={onSwap}
+      />
     </div>
   );
 }

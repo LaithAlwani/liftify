@@ -5,9 +5,9 @@ import Image from "next/image";
 import { Flame, ChartLineUp, Lightning } from "@phosphor-icons/react";
 
 const PERKS = [
-  { icon: Lightning, text: "Log a full session in under 30 seconds" },
-  { icon: ChartLineUp, text: "A performance dashboard for every PR" },
-  { icon: Flame, text: "Streaks and weekly goals that keep you honest" },
+  { icon: Lightning, text: "Simple workouts for home: dumbbells, bands, bodyweight" },
+  { icon: ChartLineUp, text: "See your progress, one workout at a time" },
+  { icon: Flame, text: "Step-by-step form guides and gentler swaps" },
 ];
 
 export default function AuthLayout({
@@ -45,7 +45,7 @@ export default function AuthLayout({
         </Link>
 
         <div className="relative flex flex-col gap-8">
-          <h2 className="max-w-md font-display text-4xl font-black uppercase leading-[1.05] tracking-tight">
+          <h2 className="max-w-md font-display text-4xl font-bold leading-[1.05] tracking-tight">
             Lift heavy. Log fast.{" "}
             <span className="text-accent">Watch strength climb.</span>
           </h2>

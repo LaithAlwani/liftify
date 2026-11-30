@@ -34,7 +34,7 @@ const MEAS_KEYS = ["waist", "chest", "arms", "hips", "thighs"] as const;
 type MeasKey = (typeof MEAS_KEYS)[number];
 
 // Volt accent used for the recharts line + area fill (recharts needs literal hex).
-const VOLT = "#d7f24a";
+const VOLT = "#10b981";
 
 // Shared style constants so the user can tweak the look in one place.
 const sectionLabel = "mb-2 mono-label text-label text-muted-foreground";
@@ -190,8 +190,8 @@ export default function BodyPage() {
       onClick={() => setOpen((value) => !value)}
       className={
         open
-          ? "inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-4 py-2 font-mono text-label-lg font-semibold uppercase tracking-[0.06em] text-foreground transition-colors hover:bg-card"
-          : "inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 font-mono text-label-lg font-semibold uppercase tracking-[0.06em] text-accent-foreground transition hover:brightness-105"
+          ? "inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-4 py-2 text-label-lg font-semibold text-foreground transition-colors hover:bg-card"
+          : "inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-label-lg font-semibold text-accent-foreground transition hover:brightness-105"
       }
     >
       {open ? (
@@ -218,7 +218,7 @@ export default function BodyPage() {
             Current weight
           </p>
           <p className="mt-1 flex items-baseline gap-2">
-            <span className="font-display text-4xl font-black leading-none tabular-nums sm:text-5xl">
+            <span className="font-display text-4xl font-bold leading-none tabular-nums sm:text-5xl">
               {latest ? latest.weight : "—"}
             </span>
             <span className="font-mono text-sm text-muted-foreground">
@@ -305,10 +305,10 @@ export default function BodyPage() {
               {measLabel(key)}
             </p>
             <p className="mt-1 flex items-baseline gap-1">
-              <span className="font-display text-2xl font-black leading-none tabular-nums">
+              <span className="font-display text-2xl font-bold leading-none tabular-nums">
                 {latestMeas?.[key]}
               </span>
-              <span className="font-mono text-label text-muted-foreground">
+              <span className="text-label text-muted-foreground">
                 in
               </span>
             </p>
@@ -499,19 +499,19 @@ export default function BodyPage() {
                       className={historyRow}
                     >
                       <span className="min-w-0">
-                        <span className="font-display text-base font-extrabold tabular-nums">
+                        <span className="font-display text-base font-semibold tabular-nums">
                           {entry.weight}{" "}
-                          <span className="font-mono text-label-lg font-normal text-muted-foreground">
+                          <span className="text-label-lg font-normal text-muted-foreground">
                             {unit}
                           </span>
                         </span>
                         {entry.notes && (
-                          <span className="block truncate font-mono text-label text-dim">
+                          <span className="block truncate text-label text-dim">
                             {entry.notes}
                           </span>
                         )}
                       </span>
-                      <span className="font-mono text-label-lg text-bright">
+                      <span className="text-label-lg text-bright">
                         {shortDate(entry.date)}
                       </span>
                     </button>

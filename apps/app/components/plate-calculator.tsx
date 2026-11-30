@@ -82,7 +82,7 @@ export function PlateCalculator({
           </p>
         ) : (
           <>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               Per side
             </p>
             <div className="mt-2 flex flex-wrap gap-2">

@@ -6,6 +6,7 @@ import {
   getCurrentUserOrThrow,
   getOrCreateUser,
 } from "./model";
+import { comfortValidator } from "./schema";
 
 const setEntry = v.object({
   reps: v.number(),
@@ -17,12 +18,14 @@ const exerciseKind = v.union(v.literal("bodyweight"), v.literal("dumbbell"));
 const exerciseEntry = v.object({
   name: v.string(),
   kind: v.optional(exerciseKind),
+  comfort: v.optional(comfortValidator),
   sets: v.array(setEntry),
 });
 
 type ExerciseInput = {
   name: string;
   kind?: "bodyweight" | "dumbbell";
+  comfort?: "great" | "tight" | "skip";
   sets: { reps: number; weight: number }[];
 };
 
@@ -32,6 +35,7 @@ function cleanExercises(exercises: ExerciseInput[]) {
       name: e.name.trim(),
       // Only keep a kind when it's set — a standard exercise stores no field.
       ...(e.kind ? { kind: e.kind } : {}),
+      ...(e.comfort ? { comfort: e.comfort } : {}),
       sets: e.sets
         .map((s) => ({
           reps: Math.max(0, Math.round(s.reps)),

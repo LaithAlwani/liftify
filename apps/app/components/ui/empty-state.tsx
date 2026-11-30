@@ -25,7 +25,7 @@ export function EmptyState({
         </span>
       )}
       <div className="flex flex-col gap-1">
-        <p className="font-display text-base font-extrabold">{title}</p>
+        <p className="font-display text-base font-semibold">{title}</p>
         {description && (
           <p className="mx-auto max-w-xs text-sm leading-snug text-muted-foreground">
             {description}
