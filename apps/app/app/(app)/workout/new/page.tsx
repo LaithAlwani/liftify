@@ -69,7 +69,7 @@ function LogWorkout() {
   const me = useQuery(api.users.me, {});
   const allExercises = useQuery(api.exercises.list, {});
   const latestBodyWeight = useQuery(api.bodyEntries.latestWeight, {});
-  const history = useQuery(api.workouts.listForUser, { limit: 100 });
+  const history = useQuery(api.workouts.listForUser, {});
   const createWorkout = useMutation(api.workouts.create);
   const updateWorkout = useMutation(api.workouts.update);
   const rest = useRest();

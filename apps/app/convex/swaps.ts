@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 
-import { query } from "./_generated/server";
+import { query, type QueryCtx } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
 import { getCurrentUser } from "./model";
 
 // "Swap for a gentler move": given an exercise, suggest up to 3 easier
@@ -57,6 +58,14 @@ function isRiskyFor(exerciseName: string, sensitiveAreas: string[]) {
   );
 }
 
+// Index lookup by exact name — reads one row instead of the whole library.
+async function findExerciseByName(ctx: QueryCtx, name: string) {
+  return await ctx.db
+    .query("exercises")
+    .withIndex("by_name", (q) => q.eq("name", name))
+    .first();
+}
+
 export const suggest = query({
   args: { exerciseName: v.string() },
   handler: async (ctx, { exerciseName }) => {
@@ -66,13 +75,12 @@ export const suggest = query({
     const ownedEquipment = new Set([...(user?.equipment ?? []), "body only"]);
     const hasEquipmentPreference = (user?.equipment?.length ?? 0) > 0;
 
-    const allExercises = await ctx.db.query("exercises").collect();
-    const current = allExercises.find((exercise) => exercise.name === exerciseName);
+    const current = await findExerciseByName(ctx, exerciseName);
 
     const canUse = (equipment: string | undefined) =>
       !hasEquipmentPreference || !equipment || ownedEquipment.has(equipment);
 
-    const toSuggestion = (exercise: (typeof allExercises)[number]) => ({
+    const toSuggestion = (exercise: Doc<"exercises">) => ({
       _id: exercise._id,
       name: exercise.name,
       equipment: exercise.equipment,
@@ -81,9 +89,11 @@ export const suggest = query({
     });
 
     const curatedNames = CURATED_SWAPS[exerciseName] ?? [];
-    const curated = curatedNames
-      .map((name) => allExercises.find((exercise) => exercise.name === name))
-      .filter((exercise) => exercise !== undefined)
+    const curatedLookups = await Promise.all(
+      curatedNames.map((name) => findExerciseByName(ctx, name)),
+    );
+    const curated = curatedLookups
+      .filter((exercise) => exercise !== null)
       .filter((exercise) => !isRiskyFor(exercise.name, sensitiveAreas));
 
     if (curated.length >= MAX_SUGGESTIONS || !current?.muscleGroup) {
@@ -91,10 +101,14 @@ export const suggest = query({
     }
 
     const curatedIds = new Set(curated.map((exercise) => exercise._id));
-    const sameMuscleBeginnerMoves = allExercises.filter(
+    const beginnerMovesForMuscle = await ctx.db
+      .query("exercises")
+      .withIndex("by_muscle_level", (q) =>
+        q.eq("muscleGroup", current.muscleGroup).eq("level", "beginner"),
+      )
+      .collect();
+    const sameMuscleBeginnerMoves = beginnerMovesForMuscle.filter(
       (exercise) =>
-        exercise.muscleGroup === current.muscleGroup &&
-        exercise.level === "beginner" &&
         exercise.name !== exerciseName &&
         !curatedIds.has(exercise._id) &&
         canUse(exercise.equipment) &&

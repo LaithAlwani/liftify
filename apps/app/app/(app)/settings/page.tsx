@@ -162,7 +162,7 @@ export default function SettingsPage() {
   async function exportWorkouts() {
     setExporting("workouts");
     try {
-      const ws = await convex.query(api.workouts.listForUser, { limit: 5000 });
+      const ws = await convex.query(api.workouts.listAllForExport, {});
       const rows: (string | number)[][] = [
         ["date", "workout", "exercise", "set", "reps", "weight", "unit"],
       ];
@@ -183,9 +183,7 @@ export default function SettingsPage() {
   async function exportBody() {
     setExporting("body");
     try {
-      const es = await convex.query(api.bodyEntries.listForUser, {
-        limit: 5000,
-      });
+      const es = await convex.query(api.bodyEntries.listAllForExport, {});
       const rows: (string | number)[][] = [
         ["date", "weight", "unit", "waist", "chest", "arms", "hips", "thighs", "notes"],
       ];

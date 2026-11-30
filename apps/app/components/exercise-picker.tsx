@@ -1,18 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { X, Plus, Barbell, Info, Check } from "@phosphor-icons/react";
 import { ExerciseDetailModal } from "@/components/exercise-detail-modal";
 import { ExerciseFilterBar } from "@/components/exercise-filter-bar";
+import { LoadMoreSentinel } from "@/components/load-more-sentinel";
 import { filterExercises, formatEquipment } from "@/lib/exercise-filters";
 
 // The steel diagonal-hatch tile shown when an exercise has no image.
 const tileGradientStyle = {
   background: "repeating-linear-gradient(45deg,#243045 0 6px,#1e293b 6px 12px)",
 };
+
+// Render the list in pages so opening the picker doesn't load ~900 rows at once.
+const PAGE_SIZE = 30;
+
+// Full-height sheet on phones, a centered card on larger screens.
+const overlayStyles =
+  "fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4";
+const sheetStyles =
+  "flex h-dvh w-full max-w-md flex-col border-border bg-card pt-[env(safe-area-inset-top)] shadow-xl sm:h-auto sm:max-h-[85vh] sm:rounded-card sm:border sm:pt-0";
 
 // The library exercise picker: search + muscle/equipment filters + a scrollable
 // list, plus an "add as custom" affordance for names not in the library. Shared
@@ -38,14 +48,28 @@ export function ExercisePicker({
   // Default to the user's own equipment (set in Settings) when they have any.
   const [onlyMyEquipment, setOnlyMyEquipment] = useState(true);
   const [detailId, setDetailId] = useState<Id<"exercises"> | null>(null);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const listScrollRef = useRef<HTMLDivElement>(null);
 
   const ownedEquipment = me?.equipment ?? [];
   const hasEquipmentPreference = ownedEquipment.length > 0;
-  const visibleExercises = filterExercises(allExercises ?? [], {
+  const matchingExercises = filterExercises(allExercises ?? [], {
     searchText: search,
     muscleFilter,
     ownedEquipment: onlyMyEquipment ? ownedEquipment : [],
   });
+  const visibleExercises = matchingExercises.slice(0, visibleCount);
+  const hasMore = matchingExercises.length > visibleCount;
+
+  const showNextPage = useCallback(() => {
+    setVisibleCount((count) => count + PAGE_SIZE);
+  }, []);
+
+  // Any filter change starts the list from the top again.
+  function resetPaging() {
+    setVisibleCount(PAGE_SIZE);
+    listScrollRef.current?.scrollTo({ top: 0 });
+  }
 
   const customName = search.trim();
   const showAddCustom =
@@ -57,6 +81,7 @@ export function ExercisePicker({
   function close() {
     setSearch("");
     setDetailId(null);
+    setVisibleCount(PAGE_SIZE);
     onClose();
   }
   // Add an exercise, then close the picker (matches the log-screen flow).
@@ -70,13 +95,13 @@ export function ExercisePicker({
   return (
     <>
       <div
-        className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+        className={overlayStyles}
         onClick={close}
         role="dialog"
         aria-modal="true"
       >
         <div
-          className="flex max-h-[85vh] w-full max-w-md flex-col rounded-t-card border border-border bg-card shadow-xl sm:rounded-card"
+          className={sheetStyles}
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between gap-2 border-b border-border p-4">
@@ -93,17 +118,25 @@ export function ExercisePicker({
           <div className="flex flex-col gap-3 p-4 pb-3">
             <ExerciseFilterBar
               searchText={search}
-              onSearchTextChange={setSearch}
+              onSearchTextChange={(text) => {
+                setSearch(text);
+                resetPaging();
+              }}
               muscleFilter={muscleFilter}
-              onMuscleFilterChange={setMuscleFilter}
+              onMuscleFilterChange={(muscle) => {
+                setMuscleFilter(muscle);
+                resetPaging();
+              }}
               hasEquipmentPreference={hasEquipmentPreference}
               onlyMyEquipment={onlyMyEquipment}
-              onOnlyMyEquipmentChange={setOnlyMyEquipment}
-              autoFocus
+              onOnlyMyEquipmentChange={(onlyMine) => {
+                setOnlyMyEquipment(onlyMine);
+                resetPaging();
+              }}
             />
           </div>
 
-          <div className="flex-1 overflow-y-auto px-4 pb-4">
+          <div ref={listScrollRef} className="flex-1 overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             {showAddCustom && (
               <button
                 onClick={() => handlePick(customName)}
@@ -185,13 +218,21 @@ export function ExercisePicker({
                     </li>
                   );
                 })}
-                {visibleExercises.length === 0 && (
+                {matchingExercises.length === 0 && (
                   <p className="px-1 text-sm text-muted-foreground">
                     No moves match. Try removing a filter, or type a name to
                     add your own.
                   </p>
                 )}
               </ul>
+            )}
+
+            {hasMore && (
+              <LoadMoreSentinel
+                onLoadMore={showNextPage}
+                loadedCount={visibleCount}
+                scrollContainerRef={listScrollRef}
+              />
             )}
           </div>
         </div>

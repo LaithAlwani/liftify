@@ -61,7 +61,7 @@ const tooltipStyle = {
 
 export default function ProgressPage() {
   const me = useQuery(api.users.me, {});
-  const workouts = useQuery(api.workouts.listForUser, { limit: 300 });
+  const workouts = useQuery(api.workouts.listForUser, {});
   const exercises = useQuery(api.exercises.list, {});
   const latestBodyWeight = useQuery(api.bodyEntries.latestWeight, {});
   const checkins = useQuery(api.checkins.listForUser, {});

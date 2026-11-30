@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -8,7 +8,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { ExerciseDetailModal } from "@/components/exercise-detail-modal";
 import { ExerciseFilterBar } from "@/components/exercise-filter-bar";
 import { LibraryExerciseCard } from "@/components/library/library-exercise-card";
-import { Button } from "@/components/ui/button";
+import { LoadMoreSentinel } from "@/components/load-more-sentinel";
 import { EmptyState } from "@/components/ui/empty-state";
 import { filterExercises } from "@/lib/exercise-filters";
 
@@ -46,6 +46,10 @@ export default function LibraryPage() {
   });
   const visibleExercises = sortedExercises.slice(0, visibleCount);
   const hasMore = sortedExercises.length > visibleCount;
+
+  const showNextPage = useCallback(() => {
+    setVisibleCount((count) => count + PAGE_SIZE);
+  }, []);
 
   // Any filter change starts the list from the top again.
   function resetPaging() {
@@ -119,13 +123,7 @@ export default function LibraryPage() {
         )}
 
         {hasMore && (
-          <Button
-            variant="secondary"
-            size="lg"
-            onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-          >
-            Show more
-          </Button>
+          <LoadMoreSentinel onLoadMore={showNextPage} loadedCount={visibleCount} />
         )}
       </div>
 

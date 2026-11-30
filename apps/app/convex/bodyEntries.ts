@@ -6,6 +6,7 @@ import {
   getCurrentUserOrThrow,
   getOrCreateUser,
 } from "./model";
+import { toDisplayWeight, toStoredWeight } from "./units";
 
 const measurements = v.object({
   waist: v.optional(v.number()),
@@ -26,7 +27,7 @@ export const latestWeight = query({
       .withIndex("by_user_date", (q) => q.eq("userId", user._id))
       .order("desc")
       .first();
-    return last?.weight ?? null;
+    return last ? toDisplayWeight(user, last.weight) : null;
   },
 });
 
@@ -43,7 +44,7 @@ export const latest = query({
       .first();
     if (!last) return null;
     return {
-      weight: last.weight,
+      weight: toDisplayWeight(user, last.weight),
       measurements: last.measurements ?? null,
       date: last.date,
     };
@@ -64,23 +65,52 @@ export const create = mutation({
     return await ctx.db.insert("bodyEntries", {
       userId: user._id,
       date: date ?? Date.now(),
-      weight,
+      weight: toStoredWeight(user, weight),
       notes: notes?.trim() || undefined,
       measurements: m,
     });
   },
 });
 
+// Every screen asks for the same number of entries so they share one cached
+// query result instead of each re-reading the table.
+const RECENT_ENTRY_LIMIT = 365;
+
 export const listForUser = query({
+  // `limit` is accepted but ignored so app versions still cached by the
+  // service worker (which send it) don't fail. Safe to remove later.
   args: { limit: v.optional(v.number()) },
-  handler: async (ctx, { limit }) => {
+  handler: async (ctx) => {
     const user = await getCurrentUser(ctx);
     if (!user) return [];
-    return await ctx.db
+    const entries = await ctx.db
       .query("bodyEntries")
       .withIndex("by_user_date", (q) => q.eq("userId", user._id))
       .order("desc")
-      .take(limit ?? 365);
+      .take(RECENT_ENTRY_LIMIT);
+    return entries.map((entry) => ({
+      ...entry,
+      weight: toDisplayWeight(user, entry.weight),
+    }));
+  },
+});
+
+// Every entry, for the CSV export in Settings. Called once on demand (not a
+// live subscription), so reading the full history here is a one-off cost.
+export const listAllForExport = query({
+  args: {},
+  handler: async (ctx) => {
+    const user = await getCurrentUser(ctx);
+    if (!user) return [];
+    const entries = await ctx.db
+      .query("bodyEntries")
+      .withIndex("by_user_date", (q) => q.eq("userId", user._id))
+      .order("desc")
+      .collect();
+    return entries.map((entry) => ({
+      ...entry,
+      weight: toDisplayWeight(user, entry.weight),
+    }));
   },
 });
 
@@ -103,7 +133,7 @@ export const update = mutation({
     } = {};
     if (weight !== undefined) {
       if (!(weight > 0)) throw new Error("Enter a valid weight");
-      patch.weight = weight;
+      patch.weight = toStoredWeight(user, weight);
     }
     if (notes !== undefined) patch.notes = notes.trim() || undefined;
     if (m !== undefined) {

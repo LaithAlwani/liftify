@@ -6,6 +6,7 @@ import {
   getCurrentUserOrThrow,
   getOrCreateUser,
 } from "./model";
+import { exercisesToStored, withDisplayExercises } from "./units";
 
 // Most a single user can keep. Kept small on purpose — templates are quick-start
 // "days" (push / pull / legs …), not a full program builder.
@@ -60,7 +61,9 @@ export const list = query({
       .withIndex("by_user", (q) => q.eq("userId", user._id))
       .collect();
     // Newest first (createdAt desc) so a freshly made template shows up on top.
-    return templates.sort((a, b) => b.createdAt - a.createdAt);
+    return templates
+      .sort((a, b) => b.createdAt - a.createdAt)
+      .map((template) => withDisplayExercises(user, template));
   },
 });
 
@@ -71,7 +74,7 @@ export const getById = query({
     if (!user) return null;
     const template = await ctx.db.get(templateId);
     if (!template || template.userId !== user._id) return null;
-    return template;
+    return withDisplayExercises(user, template);
   },
 });
 
@@ -100,7 +103,7 @@ export const create = mutation({
     return await ctx.db.insert("templates", {
       userId: user._id,
       name: name?.trim() || "Template",
-      exercises: cleaned,
+      exercises: exercisesToStored(user, cleaned),
       createdAt: Date.now(),
     });
   },
@@ -126,7 +129,7 @@ export const update = mutation({
 
     await ctx.db.patch(templateId, {
       name: name?.trim() || template.name,
-      exercises: cleaned,
+      exercises: exercisesToStored(user, cleaned),
     });
   },
 });

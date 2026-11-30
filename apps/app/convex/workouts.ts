@@ -7,6 +7,11 @@ import {
   getOrCreateUser,
 } from "./model";
 import { comfortValidator } from "./schema";
+import { exercisesToStored, withDisplayExercises } from "./units";
+
+// Every screen asks for the same number of recent workouts so they all share
+// one cached query result instead of each re-reading the table.
+const RECENT_WORKOUT_LIMIT = 300;
 
 const setEntry = v.object({
   reps: v.number(),
@@ -70,7 +75,7 @@ export const create = mutation({
         durationSec !== undefined && durationSec > 0
           ? Math.round(durationSec)
           : undefined,
-      exercises: cleaned,
+      exercises: exercisesToStored(user, cleaned),
     });
   },
 });
@@ -82,7 +87,7 @@ export const getById = query({
     if (!user) return null;
     const workout = await ctx.db.get(workoutId);
     if (!workout || workout.userId !== user._id) return null;
-    return workout;
+    return withDisplayExercises(user, workout);
   },
 });
 
@@ -106,21 +111,40 @@ export const update = mutation({
 
     await ctx.db.patch(workoutId, {
       name: name?.trim() || workout.name,
-      exercises: cleaned,
+      exercises: exercisesToStored(user, cleaned),
     });
   },
 });
 
 export const listForUser = query({
+  // `limit` is accepted but ignored so app versions still cached by the
+  // service worker (which send it) don't fail. Safe to remove later.
   args: { limit: v.optional(v.number()) },
-  handler: async (ctx, { limit }) => {
+  handler: async (ctx) => {
     const user = await getCurrentUser(ctx);
     if (!user) return [];
-    return await ctx.db
+    const workouts = await ctx.db
       .query("workouts")
       .withIndex("by_user_date", (q) => q.eq("userId", user._id))
       .order("desc")
-      .take(limit ?? 100);
+      .take(RECENT_WORKOUT_LIMIT);
+    return workouts.map((workout) => withDisplayExercises(user, workout));
+  },
+});
+
+// Every workout, for the CSV export in Settings. Called once on demand (not a
+// live subscription), so reading the full history here is a one-off cost.
+export const listAllForExport = query({
+  args: {},
+  handler: async (ctx) => {
+    const user = await getCurrentUser(ctx);
+    if (!user) return [];
+    const workouts = await ctx.db
+      .query("workouts")
+      .withIndex("by_user_date", (q) => q.eq("userId", user._id))
+      .order("desc")
+      .collect();
+    return workouts.map((workout) => withDisplayExercises(user, workout));
   },
 });
 
@@ -129,11 +153,12 @@ export const getLast = query({
   handler: async (ctx) => {
     const user = await getCurrentUser(ctx);
     if (!user) return null;
-    return await ctx.db
+    const lastWorkout = await ctx.db
       .query("workouts")
       .withIndex("by_user_date", (q) => q.eq("userId", user._id))
       .order("desc")
       .first();
+    return lastWorkout ? withDisplayExercises(user, lastWorkout) : null;
   },
 });
 

@@ -2,6 +2,7 @@ import { v } from "convex/values";
 
 import { mutation, query } from "./_generated/server";
 import { getCurrentUser, getCurrentUserOrThrow } from "./model";
+import { storageUnitsOf, toDisplayWeight, toStoredWeight } from "./units";
 
 // Called on first authenticated load. Creates the user row if missing and keeps
 // the profile in sync with Clerk. The app is free, so a new user has full access
@@ -46,57 +47,35 @@ export const getOrCreateCurrentUser = mutation({
   },
 });
 
+// The profile with bodyWeight/goalWeight shown in the user's chosen units.
 export const me = query({
   args: {},
-  handler: async (ctx) => getCurrentUser(ctx),
+  handler: async (ctx) => {
+    const user = await getCurrentUser(ctx);
+    if (!user) return null;
+    return {
+      ...user,
+      bodyWeight:
+        user.bodyWeight !== undefined ? toDisplayWeight(user, user.bodyWeight) : undefined,
+      goalWeight:
+        user.goalWeight !== undefined ? toDisplayWeight(user, user.goalWeight) : undefined,
+    };
+  },
 });
 
-const LB_PER_KG = 2.2046226218;
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-// Switch weight units AND convert every stored weight (workouts, body entries,
-// bodyweight default) so all numbers across the app read correctly afterward.
+// Switch which unit weights are SHOWN in. Stored data is never touched; the
+// queries convert on the way out (see convex/units.ts), so this is one write.
 export const setUnits = mutation({
   args: { units: v.union(v.literal("kg"), v.literal("lb")) },
   handler: async (ctx, { units }) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
-    const user = await ctx.db
-      .query("users")
-      .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
-      .unique();
-    if (!user) throw new Error("User row missing");
-    if (user.units === units) return; // no change
-
-    // Only two units, so the direction is implied by the target.
-    const factor = units === "kg" ? 1 / LB_PER_KG : LB_PER_KG;
-    const conv = (w: number) => (w > 0 ? round1(w * factor) : w);
-
-    const workouts = await ctx.db
-      .query("workouts")
-      .withIndex("by_user_date", (q) => q.eq("userId", user._id))
-      .collect();
-    for (const w of workouts) {
-      await ctx.db.patch(w._id, {
-        exercises: w.exercises.map((ex) => ({
-          ...ex,
-          sets: ex.sets.map((s) => ({ ...s, weight: conv(s.weight) })),
-        })),
-      });
-    }
-
-    const entries = await ctx.db
-      .query("bodyEntries")
-      .withIndex("by_user_date", (q) => q.eq("userId", user._id))
-      .collect();
-    for (const e of entries) {
-      await ctx.db.patch(e._id, { weight: conv(e.weight) });
-    }
-
+    const user = await getCurrentUserOrThrow(ctx);
+    if (user.units === units) return;
     await ctx.db.patch(user._id, {
       units,
-      ...(user.bodyWeight ? { bodyWeight: conv(user.bodyWeight) } : {}),
-      ...(user.goalWeight ? { goalWeight: conv(user.goalWeight) } : {}),
+      // Pin the storage unit the first time an older account switches.
+      storageUnits: storageUnitsOf(user),
     });
   },
 });
@@ -118,7 +97,7 @@ export const setPreferences = mutation({
       patch.restSeconds = Math.min(600, Math.max(15, Math.round(restSeconds)));
     }
     if (bodyWeight !== undefined) {
-      patch.bodyWeight = Math.max(0, round1(bodyWeight));
+      patch.bodyWeight = toStoredWeight(user, Math.max(0, round1(bodyWeight)));
     }
     await ctx.db.patch(user._id, patch);
   },
@@ -144,7 +123,8 @@ export const setBeginnerPreferences = mutation({
       patch.sensitiveAreas = sensitiveAreas.slice(0, 10);
     }
     if (goalWeight !== undefined) {
-      patch.goalWeight = goalWeight > 0 ? round1(goalWeight) : undefined;
+      patch.goalWeight =
+        goalWeight > 0 ? toStoredWeight(user, round1(goalWeight)) : undefined;
     }
     await ctx.db.patch(user._id, patch);
   },
@@ -174,6 +154,12 @@ export const deleteAccount = mutation({
       .withIndex("by_user", (q) => q.eq("userId", user._id))
       .collect();
     for (const template of templates) await ctx.db.delete(template._id);
+
+    const checkins = await ctx.db
+      .query("checkins")
+      .withIndex("by_user_date", (q) => q.eq("userId", user._id))
+      .collect();
+    for (const checkin of checkins) await ctx.db.delete(checkin._id);
 
     await ctx.db.delete(user._id);
   },

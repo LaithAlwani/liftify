@@ -33,7 +33,7 @@ const iconAffordanceStyles =
 const sectionLabel = "mono-label text-label text-muted-foreground";
 
 export default function HistoryPage() {
-  const workouts = useQuery(api.workouts.listForUser, { limit: 500 });
+  const workouts = useQuery(api.workouts.listForUser, {});
 
   // Group newest-first into [month, workouts[]] sections.
   const groups: { month: string; items: Doc<"workouts">[] }[] = [];

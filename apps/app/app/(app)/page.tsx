@@ -26,12 +26,10 @@ const columnStyles = "mx-auto flex w-full max-w-2xl flex-col gap-5";
 // Today: what to do next, how the week is going, and the body-weight trend.
 export default function TodayPage() {
   const me = useQuery(api.users.me, {});
-  const workouts = useQuery(api.workouts.listForUser, { limit: 120 });
+  const workouts = useQuery(api.workouts.listForUser, {});
   const plans = useQuery(api.templates.list, {});
   const checkins = useQuery(api.checkins.listForUser, {});
-  const bodyEntries = useQuery(api.bodyEntries.listForUser, {
-    limit: TREND_ENTRY_LIMIT,
-  });
+  const bodyEntries = useQuery(api.bodyEntries.listForUser, {});
 
   const [hasDraft, setHasDraft] = useState(false);
   useEffect(() => {
@@ -66,7 +64,9 @@ export default function TodayPage() {
       }
     : null;
 
-  const weightTrend = movingAverageWeights(bodyEntries ?? []);
+  // Shares the Body page's cached list; the trend only needs the newest entries.
+  const recentBodyEntries = (bodyEntries ?? []).slice(0, TREND_ENTRY_LIMIT);
+  const weightTrend = movingAverageWeights(recentBodyEntries);
   const hasWeightEntries = weightTrend.length > 0;
   const firstName = me.firstName ?? "there";
   const greeting = greetingFor(new Date().getHours());

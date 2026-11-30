@@ -50,7 +50,7 @@ function measLabel(key: MeasKey) {
 
 export default function BodyPage() {
   const me = useQuery(api.users.me, {});
-  const entries = useQuery(api.bodyEntries.listForUser, { limit: 365 });
+  const entries = useQuery(api.bodyEntries.listForUser, {});
   const create = useMutation(api.bodyEntries.create);
   const update = useMutation(api.bodyEntries.update);
   const removeEntry = useMutation(api.bodyEntries.remove);

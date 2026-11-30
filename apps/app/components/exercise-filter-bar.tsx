@@ -1,13 +1,45 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { MagnifyingGlass } from "@phosphor-icons/react";
+import { House, SquaresFour, MagnifyingGlass } from "@phosphor-icons/react";
 import { MUSCLE_FILTERS } from "@/lib/exercise-filters";
 
 const searchInputStyles =
   "h-12 w-full rounded-full border border-border bg-background pl-10 pr-4 text-base text-foreground placeholder:text-dim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const chipRowStyles =
   "-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+
+// The equipment toggle is a quiet secondary setting, so it uses a small
+// segmented control instead of the bold muscle chips.
+const segmentGroupStyles =
+  "inline-flex self-start rounded-full border border-border bg-surface-3/40 p-0.5";
+const segmentBaseStyles =
+  "flex h-10 min-w-11 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const segmentActiveStyles = "bg-card text-foreground shadow-sm";
+const segmentInactiveStyles = "text-dim hover:text-muted-foreground";
+const segmentIconStyles = "size-3.5 opacity-70";
+
+function EquipmentSegment({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  const stateStyles = active ? segmentActiveStyles : segmentInactiveStyles;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`${segmentBaseStyles} ${stateStyles}`}
+    >
+      {children}
+    </button>
+  );
+}
 
 export function FilterPill({
   active,
@@ -88,13 +120,15 @@ export function ExerciseFilterBar({
       </div>
 
       {hasEquipmentPreference && (
-        <div className={chipRowStyles} role="group" aria-label="Equipment">
-          <FilterPill active={onlyMyEquipment} onClick={() => onOnlyMyEquipmentChange(true)}>
+        <div className={segmentGroupStyles} role="group" aria-label="Equipment">
+          <EquipmentSegment active={onlyMyEquipment} onClick={() => onOnlyMyEquipmentChange(true)}>
+            <House className={segmentIconStyles} />
             My equipment
-          </FilterPill>
-          <FilterPill active={!onlyMyEquipment} onClick={() => onOnlyMyEquipmentChange(false)}>
-            Show everything
-          </FilterPill>
+          </EquipmentSegment>
+          <EquipmentSegment active={!onlyMyEquipment} onClick={() => onOnlyMyEquipmentChange(false)}>
+            <SquaresFour className={segmentIconStyles} />
+            Everything
+          </EquipmentSegment>
         </div>
       )}
     </div>

@@ -20,7 +20,12 @@ export default defineSchema({
     email: v.string(),
     firstName: v.optional(v.string()),
     lastName: v.optional(v.string()),
+    // The unit the user wants to SEE. Switching it never rewrites data.
     units: v.union(v.literal("kg"), v.literal("lb")),
+    // The unit every stored weight (workouts, templates, body entries,
+    // bodyWeight, goalWeight) is saved in. Fixed once set; absent on older rows,
+    // meaning "same as units". See convex/units.ts.
+    storageUnits: v.optional(v.union(v.literal("kg"), v.literal("lb"))),
 
     // Training preferences.
     weeklyGoal: v.optional(v.number()), // target workouts per week
@@ -53,7 +58,10 @@ export default defineSchema({
     images: v.optional(v.array(v.string())), // full CDN URLs
   })
     .index("by_name", ["name"])
-    .index("by_external_id", ["externalId"]),
+    .index("by_external_id", ["externalId"])
+    // Lets swaps.suggest read only beginner moves for one muscle instead of
+    // scanning the whole ~900-row library.
+    .index("by_muscle_level", ["muscleGroup", "level"]),
 
   workouts: defineTable({
     userId: v.id("users"),

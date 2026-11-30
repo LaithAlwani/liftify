@@ -15,6 +15,7 @@ import type * as exercisesSeed from "../exercisesSeed.js";
 import type * as model from "../model.js";
 import type * as swaps from "../swaps.js";
 import type * as templates from "../templates.js";
+import type * as units from "../units.js";
 import type * as users from "../users.js";
 import type * as workouts from "../workouts.js";
 
@@ -32,6 +33,7 @@ declare const fullApi: ApiFromModules<{
   model: typeof model;
   swaps: typeof swaps;
   templates: typeof templates;
+  units: typeof units;
   users: typeof users;
   workouts: typeof workouts;
 }>;
