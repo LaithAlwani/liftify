@@ -1,48 +1,46 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Archivo } from "next/font/google";
+import { Barlow, Barlow_Condensed } from "next/font/google";
 import { SITE_URL } from "@/lib/site";
+import { MotionProvider } from "@/components/motion-provider";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Same type as the app: Barlow for friendly body text, Barlow Condensed for
+// big titles and numbers.
+const barlow = Barlow({
+  variable: "--font-barlow",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const barlowCondensed = Barlow_Condensed({
+  variable: "--font-barlow-condensed",
   subsets: ["latin"],
-});
-
-// Archivo — the display voice (headlines, stats, logotype). Heavy + italic.
-const archivo = Archivo({
-  variable: "--font-archivo",
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800", "900"],
-  style: ["normal", "italic"],
+  weight: ["500", "600", "700"],
 });
 
 const DESCRIPTION =
-  "Liftify is a free workout tracker — log lifts in seconds, track sets, rest, " +
-  "and body measurements, and watch your strength climb with charts and PRs.";
+  "Liftify is a free, beginner-friendly workout app for home. Step-by-step form " +
+  "guides, gentle swaps when a move doesn't feel right, and simple progress " +
+  "tracking for dumbbells, bands and bodyweight.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Liftify — Free workout tracker",
+    default: "Liftify — Simple home workouts for beginners",
     template: "%s · Liftify",
   },
   description: DESCRIPTION,
   applicationName: "Liftify",
   keywords: [
-    "workout tracker",
-    "free workout app",
-    "gym log app",
-    "weight lifting tracker",
-    "strength training app",
-    "progressive overload",
-    "exercise log",
-    "rep and set tracker",
-    "body measurement tracker",
+    "beginner workout app",
+    "home workout app",
+    "free workout tracker",
+    "workouts for beginners",
+    "dumbbell workouts at home",
+    "resistance band workouts",
+    "bodyweight exercises",
+    "exercise form guide",
+    "simple fitness tracker",
     "PWA fitness app",
   ],
   authors: [{ name: "Liftify" }],
@@ -62,13 +60,13 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE_URL,
     siteName: "Liftify",
-    title: "Liftify — Free workout tracker",
+    title: "Liftify — Simple home workouts for beginners",
     description: DESCRIPTION,
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Liftify — Free workout tracker",
+    title: "Liftify — Simple home workouts for beginners",
     description: DESCRIPTION,
   },
   robots: {
@@ -92,9 +90,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${archivo.variable} h-full antialiased`}
+      className={`${barlow.variable} ${barlowCondensed.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <MotionProvider>{children}</MotionProvider>
+      </body>
     </html>
   );
 }

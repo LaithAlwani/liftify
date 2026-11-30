@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   description: "A calm, beginner-friendly workout tracker for home: dumbbells, bands and bodyweight.",
   manifest: "/manifest.webmanifest",
   // Favicon + iOS icon come from the file conventions app/icon.png and
-  // app/apple-icon.png (the volt logo mark), so no manual icons map is needed.
+  // app/apple-icon.png (the emerald logo mark), so no manual icons map is needed.
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",

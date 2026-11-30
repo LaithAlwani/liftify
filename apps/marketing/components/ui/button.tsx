@@ -7,7 +7,7 @@ type Variant = "primary" | "secondary" | "ghost";
 type Size = "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-medium " +
+  "inline-flex items-center justify-center gap-2 rounded-full font-semibold " +
   "transition-[background-color,transform,border-color] duration-150 " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
   "focus-visible:ring-offset-2 focus-visible:ring-offset-background " +
@@ -15,13 +15,13 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary: "bg-accent text-accent-foreground hover:bg-accent-strong",
-  secondary: "border border-border text-foreground hover:border-subtle",
+  secondary: "border border-border-strong text-foreground hover:bg-muted",
   ghost: "text-foreground hover:bg-muted",
 };
 
 const sizes: Record<Size, string> = {
   md: "h-10 px-5 text-sm",
-  lg: "h-12 px-7 text-base",
+  lg: "h-13 px-7 text-[17px]",
 };
 
 export function buttonClass(

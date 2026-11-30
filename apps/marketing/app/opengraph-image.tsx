@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Liftify — Free workout tracker";
+export const alt = "Liftify — Simple home workouts for beginners";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -17,7 +17,7 @@ export default function OpengraphImage() {
           justifyContent: "center",
           padding: "80px",
           background:
-            "linear-gradient(135deg, #0a0a0b 0%, #101208 60%, #171b06 100%)",
+            "linear-gradient(135deg, #0f172a 0%, #111a2e 55%, #0b2a24 100%)",
           color: "white",
           fontFamily: "sans-serif",
         }}
@@ -40,8 +40,8 @@ export default function OpengraphImage() {
               width: 96,
               height: 96,
               borderRadius: 24,
-              background: "#d7f24a",
-              color: "#0a0a0b",
+              background: "#10b981",
+              color: "#04261c",
               fontSize: 64,
               fontWeight: 900,
             }}
@@ -57,13 +57,13 @@ export default function OpengraphImage() {
             fontWeight: 700,
             lineHeight: 1.15,
             maxWidth: 900,
-            color: "#d7f24a",
+            color: "#34d399",
           }}
         >
-          Lift heavy. Log fast. Watch strength climb.
+          Start working out at home, without feeling lost.
         </div>
-        <div style={{ marginTop: 28, fontSize: 30, color: "#a1a1aa" }}>
-          The free workout tracker · liftify.com
+        <div style={{ marginTop: 28, fontSize: 30, color: "#94a3b8" }}>
+          Free and made for beginners · liftify.com
         </div>
       </div>
     ),

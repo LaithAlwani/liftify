@@ -1,8 +1,10 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import type { ReactNode } from "react";
 
+// Fades + lifts content in as it scrolls into view. Reduced-motion users get
+// just the fade (see MotionProvider).
 export function Reveal({
   children,
   delay = 0,
@@ -14,8 +16,6 @@ export function Reveal({
   y?: number;
   className?: string;
 }) {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
   return (
     <motion.div
       className={className}

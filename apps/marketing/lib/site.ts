@@ -20,6 +20,7 @@ export const SIGN_IN_URL = `${APP_URL}/sign-in`;
 // Root-relative so they work from any page (e.g. /privacy): navigate home, then
 // scroll to the section.
 export const NAV_LINKS = [
+  { label: "How it works", href: "/#how-it-works" },
   { label: "Features", href: "/#features" },
-  { label: "Why Liftify", href: "/#stats" },
+  { label: "Questions", href: "/#faq" },
 ] as const;
