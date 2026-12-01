@@ -63,7 +63,7 @@ export default function OpengraphImage() {
           Start working out at home, without feeling lost.
         </div>
         <div style={{ marginTop: 28, fontSize: 30, color: "#94a3b8" }}>
-          Free and made for beginners · liftify.com
+          Free and made for beginners · liftify.ca
         </div>
       </div>
     ),

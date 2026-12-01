@@ -2,8 +2,8 @@
 
 This repo is a **plain npm-workspaces monorepo** holding both Liftify products:
 
-- **`apps/app`** — the PWA at `app.liftify.com`. Full plan: [`apps/app/PLAN.md`](apps/app/PLAN.md).
-- **`apps/marketing`** — the marketing site at `liftify.com`. Its plan: [`apps/marketing/PLAN.md`](apps/marketing/PLAN.md).
+- **`apps/app`** — the PWA at `app.liftify.ca`. Full plan: [`apps/app/PLAN.md`](apps/app/PLAN.md).
+- **`apps/marketing`** — the marketing site at `liftify.ca`. Its plan: [`apps/marketing/PLAN.md`](apps/marketing/PLAN.md).
 
 There is **no Turborepo and no shared package** — each app is self-contained, and a single root `npm install` serves both. See [`CLAUDE.md`](CLAUDE.md) for the rules and commands.
 

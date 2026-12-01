@@ -9,9 +9,9 @@ liftify/                     repo root (GitHub: fitness-tracker)
 ├── package.json             npm workspaces ["apps/*"] + delegating scripts
 ├── package-lock.json        single hoisted lockfile for BOTH apps
 ├── apps/
-│   ├── app/                 the PWA  → app.liftify.com   (Next.js + Supabase DB/Auth)
+│   ├── app/                 the PWA  → app.liftify.ca   (Next.js + Supabase DB/Auth)
 │   │   └── CLAUDE.md        ← detailed rules for the app live here
-│   └── marketing/           the marketing site → liftify.com  (Next.js, backend-less, motion)
+│   └── marketing/           the marketing site → liftify.ca  (Next.js, backend-less, motion)
 │       └── CLAUDE.md / AGENTS.md
 └── .claude/ .agents/        shared tooling (span the whole monorepo)
 ```

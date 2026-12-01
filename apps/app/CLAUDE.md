@@ -13,8 +13,8 @@
 > **History:** this repo began as an Expo / React Native monorepo with Duolingo-style gamification (XP, levels, achievements, quests). That app was **abandoned and replaced** by this Next.js web PWA. Gamification is **removed**. If you find references to Expo, NativeWind, `apps/mobile`, XP, or subscriptions, they are stale — treat them as bugs/cleanup, not as the design.
 
 **Two products, one monorepo:**
-- **`liftify.com`** → marketing site — `apps/marketing` (backend-less Next.js).
-- **`app.liftify.com`** → the PWA — **this** package, `apps/app`.
+- **`liftify.ca`** → marketing site — `apps/marketing` (backend-less Next.js).
+- **`app.liftify.ca`** → the PWA — **this** package, `apps/app`.
 
 Both live in one npm-workspaces monorepo (GitHub `fitness-tracker`). See the root `CLAUDE.md` for the workspace layout and cross-app commands.
 

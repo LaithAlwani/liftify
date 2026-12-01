@@ -9,9 +9,9 @@ This repo started as an Expo (React Native) monorepo with a strong Convex backen
 auth but only scaffolded UI. The decision was to **abandon the mobile app** and ship a
 **simple web PWA** plus a **marketing site**, under the **Liftify** brand:
 
-- **`liftify.com`** → marketing site (a Next.js 16 / React 19 / Tailwind v4 app — lives in a
+- **`liftify.ca`** → marketing site (a Next.js 16 / React 19 / Tailwind v4 app — lives in a
   separate repo, currently the local `corevex` folder pending rename).
-- **`app.liftify.com`** → the Liftify PWA (**this** repo, re-platformed from Expo to Next.js).
+- **`app.liftify.ca`** → the Liftify PWA (**this** repo, re-platformed from Expo to Next.js).
 
 The product is deliberately tiny: **"Track workouts fast and see progress over time."**
 Bar for shippable = a new user logs their first workout in **under 30 seconds**, zero
@@ -54,7 +54,7 @@ the schema and `convex/http.ts` are left forward‑compatible so it can slot in 
 
 ---
 
-## 2. App repo (`app.liftify.com`) — current state
+## 2. App repo (`app.liftify.ca`) — current state
 
 ### 2a. Scaffold — DONE
 - [x] Single Next.js 16 app (App Router + TS + Tailwind v4) at the **repo root**; builds.
@@ -102,7 +102,7 @@ pushSubscriptions { userId, endpoint, p256dh, auth, createdAt }   // idx: by_use
       gates `(app)`. First authed load → `users.getOrCreateCurrentUser` mints the row.
 - [x] **Access = authentication only.** The app is free, so `users.accessState` just reports
       whether the user is signed in — there is no subscription gate and no `/subscribe` screen.
-- [ ] Configure a Clerk **production** instance for `app.liftify.com` (see `DEPLOY.md`).
+- [ ] Configure a Clerk **production** instance for `app.liftify.ca` (see `DEPLOY.md`).
 
 ### 2d. Screens (App Router) — DONE
 Nav (sidebar on desktop, bottom tabs on mobile): **Home · Log · Body · Progress · Shop**, with
@@ -154,16 +154,16 @@ middleware.ts                   # clerkMiddleware
 
 ---
 
-## 3. Marketing site (`liftify.com`) — separate repo
+## 3. Marketing site (`liftify.ca`) — separate repo
 - [ ] Landing page (shared tokens + design-taste-frontend): hero one-promise headline ·
       3 feature blurbs (fast logging · progress charts · body journal) · **"free"** CTA →
-      `app.liftify.com/sign-up`. (Pricing card deferred until the paid AI tier exists.)
+      `app.liftify.ca/sign-up`. (Pricing card deferred until the paid AI tier exists.)
 - [ ] Footer + Privacy / Terms stubs.
 
 ---
 
 ## 4. Deploy / infra (see `DEPLOY.md` for the full runbook)
-- [ ] Two Vercel projects: `liftify.com`/`www` → marketing; `app.liftify.com` → app
+- [ ] Two Vercel projects: `liftify.ca`/`www` → marketing; `app.liftify.ca` → app
       (root dir = repo root).
 - [ ] Convex **production** deployment (`npx convex deploy`) → app's `NEXT_PUBLIC_CONVEX_URL`.
 - [ ] Clerk **production** instance + "Convex" JWT template → `CLERK_JWT_ISSUER_DOMAIN` on

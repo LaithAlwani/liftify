@@ -1,7 +1,7 @@
 # Liftify — Fitness Tracker Web PWA + Marketing Site
 
-> **Mirror copy.** The canonical copy lives in the app repo (`app.liftify.com`). Keep both in
-> sync on every meaningful update. **This repo is the marketing site (`liftify.com`).**
+> **Mirror copy.** The canonical copy lives in the app repo (`app.liftify.ca`). Keep both in
+> sync on every meaningful update. **This repo is the marketing site (`liftify.ca`).**
 
 ## Context
 
@@ -9,9 +9,9 @@ The app repo started as an Expo (React Native) monorepo with a strong Convex bac
 auth but only scaffolded UI. The decision is to **abandon the mobile app** and ship a
 **simple web PWA** plus a **marketing site**, under the **Liftify** brand:
 
-- **`liftify.com`** → marketing site (**this** Next.js 16 / React 19 / Tailwind v4 repo,
+- **`liftify.ca`** → marketing site (**this** Next.js 16 / React 19 / Tailwind v4 repo,
   currently the local `corevex` folder pending rename).
-- **`app.liftify.com`** → the Liftify PWA (the app repo, re-platformed from Expo to Next.js).
+- **`app.liftify.ca`** → the Liftify PWA (the app repo, re-platformed from Expo to Next.js).
 
 The product is deliberately tiny: **"Track workouts fast and see progress over time."**
 Bar for shippable = a new user logs their first workout in **under 30 seconds**, zero
@@ -44,7 +44,7 @@ repos.
 
 ---
 
-## 2. App repo (`app.liftify.com`)
+## 2. App repo (`app.liftify.ca`)
 
 ### 2a. Scaffold — DONE
 - [x] Added `apps/web` (`@liftify/web`, Next.js 16 + Tailwind v4); builds.
@@ -60,7 +60,7 @@ client-side. Delete unused functions.
 
 ### 2c. Auth (Clerk) + access gate
 `@clerk/nextjs` + `ConvexProviderWithClerk` + `clerkMiddleware` gating `(app)`; configure
-for `app.liftify.com`; first authed load mints the user row. **All `(app)` screens require
+for `app.liftify.ca`; first authed load mints the user row. **All `(app)` screens require
 `subscriptionStatus` ∈ {trialing, active}** — else redirect to `/subscribe`.
 
 ### 2d. Screens — 4 + paywall
@@ -86,16 +86,16 @@ editable body-weight history.
 
 ---
 
-## 3. Marketing site (`liftify.com`) — THIS repo
+## 3. Marketing site (`liftify.ca`) — THIS repo
 - [ ] Landing page (shared tokens + design-taste-frontend): hero one-promise headline ·
       3 feature blurbs (fast logging · progress charts · body journal) · pricing card
-      ($7.99/mo, 30-day free trial) · CTAs → `app.liftify.com/sign-up`.
+      ($7.99/mo, 30-day free trial) · CTAs → `app.liftify.ca/sign-up`.
 - [ ] Footer + Privacy / Terms stubs (required before taking payments).
 
 ---
 
 ## 4. Deploy / infra
-- [ ] Two Vercel projects: `liftify.com`/`www` → marketing (this repo); `app.liftify.com` → app.
+- [ ] Two Vercel projects: `liftify.ca`/`www` → marketing (this repo); `app.liftify.ca` → app.
 - [ ] DNS for apex + `app` subdomain.
 - [ ] Rename this marketing repo + local folder from `corevex` → `liftify` (GitHub + disk).
 - [ ] App env + Convex env per 2e; register Stripe webhook at the Convex HTTP endpoint.

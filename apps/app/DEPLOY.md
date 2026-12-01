@@ -4,8 +4,8 @@ One monorepo (GitHub `fitness-tracker`), two Vercel projects, one Supabase proje
 The two Vercel projects import the **same repo** and differ only by **Root Directory**.
 
 ```
-liftify.com       -> marketing Vercel project  (Root Directory = apps/marketing)
-app.liftify.com   -> app Vercel project        (Root Directory = apps/app)
+liftify.ca       -> marketing Vercel project  (Root Directory = apps/marketing)
+app.liftify.ca   -> app Vercel project        (Root Directory = apps/app)
 Supabase          -> Postgres + Auth for the app
 ```
 
@@ -17,8 +17,8 @@ Supabase          -> Postgres + Auth for the app
 3. Seed the exercise library (needs `.env.local`, see `.env.example`):
    `npm run seed:exercises` (from the repo root). Safe to re-run.
 4. **Authentication → URL Configuration**
-   - Site URL: `https://app.liftify.com`
-   - Redirect URLs: `https://app.liftify.com/auth/callback`,
+   - Site URL: `https://app.liftify.ca`
+   - Redirect URLs: `https://app.liftify.ca/auth/callback`,
      `http://localhost:3001/auth/callback`, and for previews
      `https://*-<your-vercel-team>.vercel.app/auth/callback`
 5. **Authentication → Email Templates → Confirm signup**: the app asks for a
@@ -36,20 +36,20 @@ Supabase          -> Postgres + Auth for the app
 Google Cloud Console → APIs & Services:
 
 1. **OAuth consent screen**: app name Liftify, support email, authorized domain
-   `liftify.com` and `supabase.co`. Publish it (otherwise only test users can sign in).
+   `liftify.ca` and `supabase.co`. Publish it (otherwise only test users can sign in).
 2. **Credentials → Create OAuth client ID → Web application**
-   - Authorized JavaScript origins: `https://app.liftify.com`, `http://localhost:3001`
+   - Authorized JavaScript origins: `https://app.liftify.ca`, `http://localhost:3001`
    - Authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`
      (copy it from the Supabase Google provider page)
 3. Paste the Client ID + Secret into Supabase (step 1.6).
 
 ## 3. Cloudflare Turnstile
 
-Cloudflare dashboard → Turnstile → Add widget, hostnames `app.liftify.com` and
+Cloudflare dashboard → Turnstile → Add widget, hostnames `app.liftify.ca` and
 `localhost`. Site key → Vercel `NEXT_PUBLIC_TURNSTILE_SITE_KEY`; secret key → Supabase (step 1.7).
 Leave both off locally if you don't want the captcha in dev.
 
-## 4. App on Vercel → app.liftify.com
+## 4. App on Vercel → app.liftify.ca
 
 Same project as before (Root Directory `apps/app`). **Remove** the old
 `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`
@@ -62,13 +62,13 @@ overridden to `npx convex deploy …`. Then add:
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_…` |
 | `SUPABASE_SECRET_KEY` | `sb_secret_…` (server only, mark Sensitive) |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile site key |
-| `NEXT_PUBLIC_APP_URL` | `https://app.liftify.com` |
+| `NEXT_PUBLIC_APP_URL` | `https://app.liftify.ca` |
 
 Redeploy after changing env vars (the `NEXT_PUBLIC_*` ones are baked in at build time).
 
-## 5. Marketing on Vercel → liftify.com
+## 5. Marketing on Vercel → liftify.ca
 
-No change. `NEXT_PUBLIC_APP_URL = https://app.liftify.com`; its CTAs link to the
+No change. `NEXT_PUBLIC_APP_URL = https://app.liftify.ca`; its CTAs link to the
 app's `/sign-up` and `/sign-in`.
 
 ## Notes
