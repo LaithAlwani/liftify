@@ -1,61 +1,64 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useAuth, useSignIn } from "@clerk/nextjs";
 import { AuthField } from "@/components/auth/auth-field";
-import { GoogleButton } from "@/components/auth/google-button";
+import { GoogleButton, startGoogleSignIn } from "@/components/auth/google-button";
+import { Turnstile, isCaptchaEnabled } from "@/components/auth/turnstile";
 import { buttonClass } from "@/components/ui/button";
-import { getClerkErrorMessage } from "@/lib/clerk-errors";
+import { getSupabase } from "@/lib/supabase/client";
 
+const subscribeToNothing = () => () => {};
+
+// proxy.ts already sends signed-in users away from this page to "/".
 export default function SignInPage() {
-  const { isLoaded, signIn, setActive } = useSignIn();
-  const { isSignedIn } = useAuth();
   const router = useRouter();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaAttempt, setCaptchaAttempt] = useState(0);
   const [errorMessage, setErrorMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // If an already-signed-in user lands here, send them into the app.
-  useEffect(() => {
-    if (isSignedIn) router.replace("/");
-  }, [isSignedIn, router]);
+  // /auth/callback sends people back here with ?error=… when Google sign-in fails.
+  const didGoogleSignInFail = useSyncExternalStore(
+    subscribeToNothing,
+    () => new URLSearchParams(window.location.search).has("error"),
+    () => false,
+  );
+  const visibleError =
+    errorMessage || (didGoogleSignInFail ? "Google sign-in didn't finish. Please try again." : "");
+
+  const isWaitingForCaptcha = isCaptchaEnabled && !captchaToken;
 
   async function handleEmailSignIn(event: FormEvent) {
     event.preventDefault();
-    if (!isLoaded || submitting) return;
+    if (submitting || isWaitingForCaptcha) return;
     setSubmitting(true);
     setErrorMessage("");
-    try {
-      const result = await signIn.create({ identifier: email, password });
-      if (result.status === "complete" && result.createdSessionId) {
-        await setActive({ session: result.createdSessionId });
-        router.replace("/");
-      } else {
-        setErrorMessage("Additional verification is required to sign in.");
-      }
-    } catch (error) {
-      setErrorMessage(getClerkErrorMessage(error));
-    } finally {
+    const { error } = await getSupabase().auth.signInWithPassword({
+      email,
+      password,
+      options: { captchaToken: captchaToken || undefined },
+    });
+    if (error) {
+      setErrorMessage(error.message);
+      // Captcha tokens are single-use; get a fresh one for the next try.
+      setCaptchaToken("");
+      setCaptchaAttempt((attempt) => attempt + 1);
       setSubmitting(false);
+      return;
     }
+    router.replace("/");
+    router.refresh();
   }
 
   async function handleGoogleSignIn() {
-    if (!isLoaded) return;
     setErrorMessage("");
-    try {
-      await signIn.authenticateWithRedirect({
-        strategy: "oauth_google",
-        redirectUrl: "/sso-callback?flow=sign-in",
-        redirectUrlComplete: "/",
-      });
-    } catch (error) {
-      setErrorMessage(getClerkErrorMessage(error));
-    }
+    const error = await startGoogleSignIn();
+    if (error) setErrorMessage(error);
   }
 
   return (
@@ -69,7 +72,7 @@ export default function SignInPage() {
         <GoogleButton
           label="Continue with Google"
           onClick={handleGoogleSignIn}
-          disabled={!isLoaded || submitting}
+          disabled={submitting}
         />
 
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -98,13 +101,15 @@ export default function SignInPage() {
             onChange={(e) => setPassword(e.target.value)}
           />
 
-          {errorMessage ? (
-            <p className="text-sm text-red-500">{errorMessage}</p>
+          <Turnstile key={captchaAttempt} onToken={setCaptchaToken} />
+
+          {visibleError ? (
+            <p className="text-sm text-red-500">{visibleError}</p>
           ) : null}
 
           <button
             type="submit"
-            disabled={!isLoaded || submitting}
+            disabled={submitting || isWaitingForCaptcha}
             className={buttonClass("primary", "lg", "w-full")}
           >
             {submitting ? "Signing in…" : "Sign in"}

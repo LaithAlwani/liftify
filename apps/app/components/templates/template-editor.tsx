@@ -2,9 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useMutation, useQuery } from "convex/react";
-import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
 import {
   Plus,
   Minus,
@@ -19,10 +16,11 @@ import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/field";
-import { LIMITS } from "@/convex/limits";
+import { LIMITS } from "@/lib/limits";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ExercisePicker } from "@/components/exercise-picker";
 import { kindByLibrary, type Kind } from "@/lib/prs";
+import { api, useMutation, useQuery, type Id } from "@/lib/data";
 
 // Reps/weight are stored as strings while editing (raw input), converted to
 // numbers on save — same approach as the workout log screen.

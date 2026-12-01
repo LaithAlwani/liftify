@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "convex/react";
-import { api } from "@/convex/_generated/api";
 import {
   loggedExercises,
   exerciseSeries,
@@ -44,6 +42,7 @@ import { computeMilestones } from "@/lib/milestones";
 import { MilestonesCard } from "@/components/progress/milestones-card";
 import { RecentWorkouts } from "@/components/home/recent-workouts";
 import { DAY_MS, startOfDay, startOfWeek, shortDate } from "@/lib/date";
+import { api, useQuery } from "@/lib/data";
 
 // Emerald accent: recharts needs a real color value, not a token class.
 const VOLT = "#10b981";
@@ -64,12 +63,7 @@ export default function ProgressPage() {
   const workouts = useQuery(api.workouts.listForUser, {});
   const exercises = useQuery(api.exercises.list, {});
   const latestBodyWeight = useQuery(api.bodyEntries.latestWeight, {});
-  const checkins = useQuery(api.checkins.listForUser, {});
   const unit = me?.units ?? "lb";
-
-  const recoveryDays = new Set(
-    (checkins ?? []).map((checkin) => startOfDay(checkin.date)),
-  );
 
   // Resolve each exercise's kind from the library. Folding body weight into
   // bodyweight moves keeps the strength chart's est. 1RM honest; the volume
@@ -356,7 +350,7 @@ export default function ProgressPage() {
                 Each square = a day you trained
               </p>
             </div>
-            <Heatmap values={dayValues} recovery={recoveryDays} />
+            <Heatmap values={dayValues} />
           </Card>
         </>
       )}

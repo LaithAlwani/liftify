@@ -1,87 +1,79 @@
 # Deploying Liftify
 
-Everything now lives in **one monorepo** (GitHub `fitness-tracker`). There are still
-two Vercel projects (app + marketing) and one Convex **production** deployment — the
-two Vercel projects import the **same repo** and differ only by **Root Directory**.
+One monorepo (GitHub `fitness-tracker`), two Vercel projects, one Supabase project.
+The two Vercel projects import the **same repo** and differ only by **Root Directory**.
 
 ```
-liftify.com       -> marketing Vercel project  (repo: fitness-tracker, Root Directory = apps/marketing)
-app.liftify.com   -> app Vercel project        (repo: fitness-tracker, Root Directory = apps/app)
-Convex (prod)     -> backend for the app (separate from your dev deployment)
+liftify.com       -> marketing Vercel project  (Root Directory = apps/marketing)
+app.liftify.com   -> app Vercel project        (Root Directory = apps/app)
+Supabase          -> Postgres + Auth for the app
 ```
 
-> Vercel auto-detects the npm workspace: with a Root Directory set it installs from the
-> repo root (single lockfile) and builds inside that subdirectory. Leave Install/Build
-> commands at their defaults.
+## 1. Supabase project
 
-## 1. Convex production backend
+1. Create a project at supabase.com.
+2. **SQL Editor** → paste and run each file in `apps/app/supabase/migrations/`
+   **in order** (`0001_…`, then `0002_…`, …).
+3. Seed the exercise library (needs `.env.local`, see `.env.example`):
+   `npm run seed:exercises` (from the repo root). Safe to re-run.
+4. **Authentication → URL Configuration**
+   - Site URL: `https://app.liftify.com`
+   - Redirect URLs: `https://app.liftify.com/auth/callback`,
+     `http://localhost:3001/auth/callback`, and for previews
+     `https://*-<your-vercel-team>.vercel.app/auth/callback`
+5. **Authentication → Email Templates → Confirm signup**: the app asks for a
+   6-digit code (links open in the browser, not the installed PWA). Make the
+   template show the code, e.g. `<p>Your Liftify code: <strong>{{ .Token }}</strong></p>`.
+6. **Authentication → Sign In / Providers → Google**: enable, paste the Google
+   Client ID + Secret (see "Google sign-in" below).
+7. **Authentication → Attack Protection → Captcha**: enable, provider
+   **Turnstile**, paste the Turnstile **secret key**.
+8. Recommended: **Authentication → Emails → SMTP** with your own sender (the
+   built-in one is heavily rate-limited), and enable leaked-password protection.
 
-From the repo root:
+## 2. Google sign-in
 
-```bash
-npx convex deploy            # creates/updates the PROD deployment, prints its URL
-```
+Google Cloud Console → APIs & Services:
 
-Copy the printed prod URL (`https://<name>.convex.cloud`) — it becomes the app's
-`NEXT_PUBLIC_CONVEX_URL`.
+1. **OAuth consent screen**: app name Liftify, support email, authorized domain
+   `liftify.com` and `supabase.co`. Publish it (otherwise only test users can sign in).
+2. **Credentials → Create OAuth client ID → Web application**
+   - Authorized JavaScript origins: `https://app.liftify.com`, `http://localhost:3001`
+   - Authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`
+     (copy it from the Supabase Google provider page)
+3. Paste the Client ID + Secret into Supabase (step 1.6).
 
-Set prod env vars (these are **separate** from your dev deployment's vars):
+## 3. Cloudflare Turnstile
 
-```bash
-npx convex env set --prod CLERK_JWT_ISSUER_DOMAIN https://<prod-clerk-issuer>
-# later, when Stripe is wired:
-npx convex env set --prod STRIPE_SECRET_KEY     sk_live_...
-npx convex env set --prod STRIPE_WEBHOOK_SECRET whsec_...
-npx convex env set --prod STRIPE_PRICE_ID       price_...
-```
+Cloudflare dashboard → Turnstile → Add widget, hostnames `app.liftify.com` and
+`localhost`. Site key → Vercel `NEXT_PUBLIC_TURNSTILE_SITE_KEY`; secret key → Supabase (step 1.7).
+Leave both off locally if you don't want the captcha in dev.
 
-Re-run `npx convex deploy` whenever you change schema or functions.
+## 4. App on Vercel → app.liftify.com
 
-## 2. Clerk production instance
+Same project as before (Root Directory `apps/app`). **Remove** the old
+`NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`
+and any `CONVEX_DEPLOY_KEY`, and restore the default build command if it was
+overridden to `npx convex deploy …`. Then add:
 
-Dev keys (`pk_test_…`) only work on localhost. For `app.liftify.com`:
+| Name | Value |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_…` |
+| `SUPABASE_SECRET_KEY` | `sb_secret_…` (server only, mark Sensitive) |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile site key |
+| `NEXT_PUBLIC_APP_URL` | `https://app.liftify.com` |
 
-1. In Clerk, create a **Production** instance and add the domain `app.liftify.com`.
-2. Recreate the **"Convex" JWT template**; copy its **Issuer** → that's the
-   `CLERK_JWT_ISSUER_DOMAIN` you set on Convex prod (step 1).
-3. Grab the prod **`pk_live_…`** and **`sk_live_…`** keys for the app project (step 3).
+Redeploy after changing env vars (the `NEXT_PUBLIC_*` ones are baked in at build time).
 
-## 3. App on Vercel  →  app.liftify.com
+## 5. Marketing on Vercel → liftify.com
 
-- Import the `fitness-tracker` repo.
-- **Root Directory:** `apps/app` (the app lives in the monorepo under `apps/app`).
-- Framework preset: **Next.js** (auto). Install/Build commands: defaults.
-- **Environment Variables (Production):**
-
-  | Name | Value |
-  |---|---|
-  | `NEXT_PUBLIC_CONVEX_URL` | prod Convex URL from step 1 |
-  | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | `pk_live_…` |
-  | `CLERK_SECRET_KEY` | `sk_live_…` |
-  | `NEXT_PUBLIC_APP_URL` | `https://app.liftify.com` |
-
-- **Domains:** add `app.liftify.com`.
-
-## 4. Marketing on Vercel  →  liftify.com
-
-- Import the **same** `fitness-tracker` repo. **Root Directory:** `apps/marketing`.
-  (If the marketing Vercel project still points at the old `liftify-marketing` repo,
-  repoint it to `fitness-tracker` and set Root Directory to `apps/marketing`.)
-- **Environment Variables:** `NEXT_PUBLIC_APP_URL = https://app.liftify.com`
-  (no Clerk / Convex / Stripe here).
-- **Domains:** `liftify.com` + `www.liftify.com`.
-
-## 5. DNS
-
-- `app.liftify.com` → app Vercel project
-- `liftify.com` / `www` → marketing Vercel project
+No change. `NEXT_PUBLIC_APP_URL = https://app.liftify.com`; its CTAs link to the
+app's `/sign-up` and `/sign-in`.
 
 ## Notes
 
-- Stripe env vars live **only on the Convex prod deployment** (step 1), never on Vercel —
-  checkout + webhook run inside Convex.
-- The committed `convex/_generated` lets the app build on Vercel without a
-  Convex codegen step; `npx convex deploy` keeps the prod functions in sync.
-- Optional automation: set a Vercel env `CONVEX_DEPLOY_KEY` (Convex dashboard → prod deploy
-  key) and override the app build command to `npx convex deploy --cmd 'npm run build'` so
-  each Vercel deploy also pushes Convex and injects `NEXT_PUBLIC_CONVEX_URL` automatically.
+- Security lives in Postgres: RLS policies + CHECK constraints in the migration.
+  `npm test -w apps/app` runs the migration in PGlite and checks them.
+- Schema changes: add a new `supabase/migrations/000N_*.sql` and run it in the
+  SQL Editor (or adopt the Supabase CLI's `supabase db push`).

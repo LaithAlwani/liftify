@@ -1,9 +1,7 @@
 import { useEffect, useRef } from "react";
-import { useQuery } from "convex/react";
-import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
 import type { Kind } from "@/lib/prs";
 import { toEntries, type Entry } from "@/lib/workout-session";
+import { api, useQuery, type Id } from "@/lib/data";
 
 type PrefillOptions = {
   editId: string | null;

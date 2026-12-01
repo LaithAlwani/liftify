@@ -9,15 +9,15 @@ liftify/                     repo root (GitHub: fitness-tracker)
 ├── package.json             npm workspaces ["apps/*"] + delegating scripts
 ├── package-lock.json        single hoisted lockfile for BOTH apps
 ├── apps/
-│   ├── app/                 the PWA  → app.liftify.com   (Next.js + Convex + Clerk + Web Push)
+│   ├── app/                 the PWA  → app.liftify.com   (Next.js + Supabase DB/Auth)
 │   │   └── CLAUDE.md        ← detailed rules for the app live here
 │   └── marketing/           the marketing site → liftify.com  (Next.js, backend-less, motion)
 │       └── CLAUDE.md / AGENTS.md
 └── .claude/ .agents/        shared tooling (span the whole monorepo)
 ```
 
-- **`apps/app`** — the workout-tracker PWA. Convex backend (`apps/app/convex/`), Clerk auth (`apps/app/proxy.ts`), service worker. This is where almost all product work happens.
-- **`apps/marketing`** — the public landing/legal site. No backend; its CTAs hand off to the app's Clerk sign-up via `apps/marketing/lib/site.ts`.
+- **`apps/app`** — the workout-tracker PWA. Supabase Postgres + Auth (schema/RLS in `apps/app/supabase/migrations/`, auth gate in `apps/app/proxy.ts`), service worker. This is where almost all product work happens.
+- **`apps/marketing`** — the public landing/legal site. No backend; its CTAs hand off to the app's `/sign-up` via `apps/marketing/lib/site.ts`.
 
 ## Working here
 
@@ -31,11 +31,10 @@ liftify/                     repo root (GitHub: fitness-tracker)
 |---|---|
 | Dev — app (port 3001) | `npm run dev:app` |
 | Dev — marketing (port 3000) | `npm run dev:marketing` |
-| Convex (codegen + watch) | `npm run convex` (runs in `apps/app`) |
+| Seed exercise library | `npm run seed:exercises` (runs in `apps/app`) |
 | Build app / marketing | `npm run build:app` / `npm run build:marketing` |
 | Typecheck (app) | `npm run typecheck` |
 | Lint both | `npm run lint` |
-| Deploy Convex prod | `npm run convex:deploy` |
 
 To run a script in a single workspace directly: `npm run <script> -w apps/app` (or `-w apps/marketing`).
 

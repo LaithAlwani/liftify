@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { useQuery } from "convex/react";
 import { Lightbulb } from "@phosphor-icons/react";
-import { api } from "@/convex/_generated/api";
+import { api, useQuery } from "@/lib/data";
 
 // How often the start/end photos swap to suggest the movement.
 const FRAME_INTERVAL_MS = 1000;

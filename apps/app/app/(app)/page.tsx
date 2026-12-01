@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useQuery } from "convex/react";
-import { api } from "@/convex/_generated/api";
 import { computeStreak } from "@/lib/streak";
 import { startOfWeek } from "@/lib/date";
 import { DRAFT_KEY } from "@/lib/workout-session";
@@ -15,6 +13,7 @@ import {
 import { UpNextCard } from "@/components/home/up-next-card";
 import { WeeklyRingCard } from "@/components/home/weekly-ring-card";
 import { WeightTrendCard } from "@/components/home/weight-trend-card";
+import { api, useQuery } from "@/lib/data";
 
 const DEFAULT_WEEKLY_GOAL = 4; // target workouts per week (until the user sets one)
 const TREND_ENTRY_LIMIT = 60;
@@ -28,7 +27,6 @@ export default function TodayPage() {
   const me = useQuery(api.users.me, {});
   const workouts = useQuery(api.workouts.listForUser, {});
   const plans = useQuery(api.templates.list, {});
-  const checkins = useQuery(api.checkins.listForUser, {});
   const bodyEntries = useQuery(api.bodyEntries.listForUser, {});
 
   const [hasDraft, setHasDraft] = useState(false);
@@ -47,12 +45,8 @@ export default function TodayPage() {
   const weekStart = startOfWeek(Date.now());
   const workoutsThisWeek = workouts.filter((workout) => workout.date >= weekStart);
 
-  // Streak counts workouts AND recovery check-ins (rest / cardio / stretching).
-  const activeDates = [
-    ...workouts.map((workout) => workout.date),
-    ...(checkins ?? []).map((checkin) => checkin.date),
-  ];
-  const streakDays = computeStreak(activeDates);
+  const workoutDates = workouts.map((workout) => workout.date);
+  const streakDays = computeStreak(workoutDates);
 
   const nextPlan = plans ? pickUpNextPlan(plans, workouts) : null;
   const upNextPlan = nextPlan

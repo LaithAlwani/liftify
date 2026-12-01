@@ -1,7 +1,7 @@
 // Liftify service worker — enables install + fast loads.
-// Liftify is online-first (auth + Convex realtime), so this only caches the app
+// Liftify is online-first (Supabase auth + data), so this only caches the app
 // shell and immutable static assets. Everything else passes straight through.
-const CACHE = "liftify-v8";
+const CACHE = "liftify-v9";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

@@ -2,10 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
-import { useUser } from "@clerk/nextjs";
-import { useConvexAuth, useMutation } from "convex/react";
-import { api } from "@/convex/_generated/api";
+import { type ReactNode } from "react";
 import {
   House,
   Barbell,
@@ -15,6 +12,7 @@ import {
   type Icon,
 } from "@phosphor-icons/react";
 import { RestTimerProvider } from "@/components/rest-timer";
+import { api, useQuery } from "@/lib/data";
 
 const DONATE_URL =
   process.env.NEXT_PUBLIC_DONATE_URL || "https://ko-fi.com/liftify";
@@ -81,20 +79,11 @@ function DonateButton({ className = "" }: { className?: string }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { user } = useUser();
-  const { isAuthenticated } = useConvexAuth();
-  const ensureUser = useMutation(api.users.getOrCreateCurrentUser);
+  // The profile row is created by a database trigger at sign-up, so there's
+  // nothing to "ensure" here any more.
+  const user = useQuery(api.users.me, {});
 
-  const initial = (
-    user?.firstName?.[0] ??
-    user?.primaryEmailAddress?.emailAddress?.[0] ??
-    "M"
-  ).toUpperCase();
-
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    ensureUser().catch(() => {});
-  }, [isAuthenticated, ensureUser]);
+  const initial = (user?.firstName?.[0] ?? user?.email?.[0] ?? "M").toUpperCase();
 
   const settingsActive = pathname.startsWith("/settings");
 

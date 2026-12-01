@@ -2,15 +2,13 @@
 
 import { useCallback, useState } from "react";
 import Link from "next/link";
-import { useQuery } from "convex/react";
-import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
 import { ExerciseDetailModal } from "@/components/exercise-detail-modal";
 import { ExerciseFilterBar } from "@/components/exercise-filter-bar";
 import { LibraryExerciseCard } from "@/components/library/library-exercise-card";
 import { LoadMoreSentinel } from "@/components/load-more-sentinel";
 import { EmptyState } from "@/components/ui/empty-state";
 import { filterExercises } from "@/lib/exercise-filters";
+import { api, useQuery, type Id } from "@/lib/data";
 
 // Render the list in pages so ~900 exercises don't all load images at once.
 const PAGE_SIZE = 30;

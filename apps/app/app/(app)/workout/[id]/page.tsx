@@ -3,9 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useMutation, useQuery } from "convex/react";
-import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
 import {
   ArrowsClockwise,
   Barbell,
@@ -22,7 +19,8 @@ import { StatCard } from "@/components/ui/stat-card";
 import { Card } from "@/components/ui/card";
 import { Modal } from "@/components/ui/modal";
 import { Input } from "@/components/ui/field";
-import { LIMITS } from "@/convex/limits";
+import { LIMITS } from "@/lib/limits";
+import { api, useMutation, useQuery, type Id } from "@/lib/data";
 
 function formatDate(ms: number) {
   return new Date(ms).toLocaleDateString(undefined, {

@@ -28,7 +28,7 @@ const ALL_EQUIPMENT_OPTIONS = [...HOME_EQUIPMENT_OPTIONS, ...GYM_EQUIPMENT_OPTIO
 export type MuscleFilter = {
   value: string;
   label: string;
-  // Stored muscle groups this chip covers (see convex/exercisesSeed.ts GROUP).
+  // Stored muscle groups this chip covers (see scripts/seed-exercises.mjs GROUP).
   groups: string[];
 };
 

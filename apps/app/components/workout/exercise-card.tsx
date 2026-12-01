@@ -8,7 +8,6 @@ import {
   Trash,
   Trophy,
 } from "@phosphor-icons/react";
-import type { Id } from "@/convex/_generated/dataModel";
 import { IconButton } from "@/components/ui/icon-button";
 import { ExerciseThumb } from "@/components/workout/exercise-thumb";
 import { HowToButton } from "@/components/workout/how-to-button";
@@ -26,6 +25,7 @@ import {
   type Entry,
   type SetRow,
 } from "@/lib/workout-session";
+import { type Id } from "@/lib/data";
 
 export type ExerciseMeta = {
   id: Id<"exercises">;

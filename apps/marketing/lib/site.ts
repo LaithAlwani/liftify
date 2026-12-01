@@ -1,5 +1,5 @@
 // Central place for the cross-link to the app and headline pricing. The marketing
-// site has no backend — every CTA hands the user to the app's Clerk sign-up.
+// site has no backend — every CTA hands the user to the app's sign-up page.
 // Defaults to production; override with NEXT_PUBLIC_APP_URL in dev to point the
 // CTAs at your local app (e.g. http://app.localhost:3001).
 export const APP_URL =

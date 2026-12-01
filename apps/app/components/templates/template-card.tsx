@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import type { Doc } from "@/convex/_generated/dataModel";
 import { Play, PencilSimple, Trash, Barbell } from "@phosphor-icons/react";
 import { Card } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
 import { buttonClass } from "@/components/ui/button";
+import { type Doc } from "@/lib/data";
 
 // Edit is a navigation <Link>, so it can't be an IconButton (a <button>). These
 // classes mirror the IconButton ghost style + 44px touch target so both action

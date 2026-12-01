@@ -5,7 +5,7 @@ import { defineConfig } from "vitest/config";
 // is enough. Tests live next to their source as lib/**/*.test.ts.
 export default defineConfig({
   test: {
-    include: ["lib/**/*.test.ts"],
+    include: ["lib/**/*.test.ts", "supabase/**/*.test.ts"],
     environment: "node",
   },
 });

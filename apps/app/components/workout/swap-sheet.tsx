@@ -1,12 +1,11 @@
 "use client";
 
-import { useQuery } from "convex/react";
 import { ArrowsClockwise } from "@phosphor-icons/react";
-import { api } from "@/convex/_generated/api";
 import { Modal } from "@/components/ui/modal";
 import { Spinner } from "@/components/ui/spinner";
 import { ExerciseThumb } from "@/components/workout/exercise-thumb";
 import { formatEquipment } from "@/lib/exercise-filters";
+import { api, useQuery } from "@/lib/data";
 
 const optionStyles =
   "flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-card border border-border bg-surface-3 p-3 text-left transition-colors hover:border-gentle/60 hover:bg-gentle/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";

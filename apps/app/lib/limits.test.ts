@@ -8,7 +8,7 @@ import {
   assertMeasurementsWithinLimits,
   assertNumberInRange,
   keepAllowedValues,
-} from "../convex/limits";
+} from "./limits";
 import {
   GYM_EQUIPMENT_OPTIONS,
   HOME_EQUIPMENT_OPTIONS,

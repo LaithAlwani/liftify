@@ -2,9 +2,6 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMutation, useQuery } from "convex/react";
-import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
 import { Plus } from "@phosphor-icons/react";
 import { PlateCalculator } from "@/components/plate-calculator";
 import { ExercisePicker } from "@/components/exercise-picker";
@@ -44,6 +41,7 @@ import {
   type Entry,
   type SetRow,
 } from "@/lib/workout-session";
+import { api, useMutation, useQuery, type Id } from "@/lib/data";
 
 const dashedAddStyles =
   "flex w-full items-center justify-center gap-2 rounded-field border-[1.5px] border-dashed " +

@@ -1,13 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useQuery } from "convex/react";
-import { api } from "@/convex/_generated/api";
 import { CaretRight, ArrowsClockwise, Barbell } from "@phosphor-icons/react";
-import type { Doc, Id } from "@/convex/_generated/dataModel";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { shortDate, weekdayLabel } from "@/lib/date";
+import { api, useQuery, type Doc, type Id } from "@/lib/data";
 
 function monthKey(ms: number) {
   return new Date(ms).toLocaleDateString(undefined, {

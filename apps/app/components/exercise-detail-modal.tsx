@@ -1,10 +1,8 @@
 "use client";
 
-import { useQuery } from "convex/react";
-import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
 import { X, Plus } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { api, useQuery, type Id } from "@/lib/data";
 
 // A read-only "how-to" sheet for a single exercise (images + instructions).
 // Shown from the exercise picker and from exercise cards. Renders nothing until

@@ -1,9 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation, useQuery } from "convex/react";
-import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
 import {
   AreaChart,
   Area,
@@ -29,7 +26,8 @@ import { Field, Input } from "@/components/ui/field";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { shortDate } from "@/lib/date";
-import { LIMITS } from "@/convex/limits";
+import { LIMITS } from "@/lib/limits";
+import { api, useMutation, useQuery, type Id } from "@/lib/data";
 
 const MEAS_KEYS = ["waist", "chest", "arms", "hips", "thighs"] as const;
 type MeasKey = (typeof MEAS_KEYS)[number];

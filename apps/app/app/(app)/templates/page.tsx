@@ -2,9 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useMutation, useQuery } from "convex/react";
-import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
 import { Plus, Barbell } from "@phosphor-icons/react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
@@ -12,8 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Modal } from "@/components/ui/modal";
 import { TemplateCard } from "@/components/templates/template-card";
+import { api, useMutation, useQuery, type Id } from "@/lib/data";
 
-// Keep this in sync with the cap enforced in convex/templates.ts.
+// Keep this in sync with the cap enforced in supabase/migrations/0001_init.sql (enforce_template_cap).
 const MAX_TEMPLATES = 5;
 
 const dashedAddStyles =

@@ -1,9 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation } from "convex/react";
 import { Check } from "@phosphor-icons/react";
-import { api } from "@/convex/_generated/api";
 import { Card } from "@/components/ui/card";
 import {
   GYM_EQUIPMENT_OPTIONS,
@@ -11,6 +9,7 @@ import {
   SENSITIVE_AREA_OPTIONS,
   type EquipmentOption,
 } from "@/lib/exercise-filters";
+import { api, useMutation } from "@/lib/data";
 
 const cardBodyStyles = "flex flex-col gap-5 p-5";
 const cardTitleStyles = "font-display text-lg font-semibold";

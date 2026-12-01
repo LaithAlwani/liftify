@@ -6,7 +6,7 @@ import {
   Play,
 } from "@phosphor-icons/react";
 import { fmtDuration } from "@/lib/workout-session";
-import { LIMITS } from "@/convex/limits";
+import { LIMITS } from "@/lib/limits";
 
 // Session header: back + editable name + live stats, plus (mobile only) the
 // clock pill and plate calculator. Desktop shows those in the session rail.

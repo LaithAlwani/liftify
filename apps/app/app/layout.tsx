@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed, Geist_Mono } from "next/font/google";
-import { ClerkProvider } from "@clerk/nextjs";
 import { Providers } from "./providers";
 import { RegisterSW } from "@/components/register-sw";
 import { AppleSplash } from "@/components/apple-splash";
@@ -52,40 +51,23 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <ClerkProvider
-      signInUrl="/sign-in"
-      signUpUrl="/sign-up"
-      signInFallbackRedirectUrl="/"
-      signUpFallbackRedirectUrl="/"
-      appearance={{
-        variables: {
-          colorPrimary: "#10b981",
-          colorBackground: "#1e293b",
-          colorText: "#f8fafc",
-          colorInputBackground: "#0f172a",
-          colorInputText: "#f8fafc",
-          colorNeutral: "#f8fafc",
-        },
-      }}
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${barlow.variable} ${barlowCondensed.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <html
-        lang="en"
-        suppressHydrationWarning
-        className={`${barlow.variable} ${barlowCondensed.variable} ${geistMono.variable} h-full antialiased`}
-      >
-        <body className="min-h-full flex flex-col">
-          <AppleSplash />
-          {/* Apply the saved text size before paint to avoid a flash. */}
-          <script
-            dangerouslySetInnerHTML={{
-              __html:
-                "(function(){try{var s=localStorage.getItem('liftify:font-size');var m={sm:'14px',base:'16px',lg:'18px'};if(s&&m[s]){document.documentElement.style.fontSize=m[s];}}catch(e){}})();",
-            }}
-          />
-          <Providers>{children}</Providers>
-          <RegisterSW />
-        </body>
-      </html>
-    </ClerkProvider>
+      <body className="min-h-full flex flex-col">
+        <AppleSplash />
+        {/* Apply the saved text size before paint to avoid a flash. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{var s=localStorage.getItem('liftify:font-size');var m={sm:'14px',base:'16px',lg:'18px'};if(s&&m[s]){document.documentElement.style.fontSize=m[s];}}catch(e){}})();",
+          }}
+        />
+        <Providers>{children}</Providers>
+        <RegisterSW />
+      </body>
+    </html>
   );
 }

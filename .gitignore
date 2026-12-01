@@ -24,9 +24,6 @@ build/
 .env.local
 .env.*.local
 
-# Convex
-.convex/
-
 # IDE / OS
 .vscode/
 .idea/

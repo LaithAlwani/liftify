@@ -2,7 +2,7 @@
   "name": "liftify-app",
   "version": "0.0.0",
   "private": true,
-  "description": "Liftify — fast workout tracker web PWA (Next.js + Convex + Clerk).",
+  "description": "Liftify — fast workout tracker web PWA (Next.js + Supabase).",
   "packageManager": "npm@11.7.0",
   "engines": {
     "node": ">=20.0.0"
@@ -14,19 +14,19 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "convex": "convex dev",
-    "convex:deploy": "convex deploy"
+    "seed:exercises": "node --env-file=.env.local scripts/seed-exercises.mjs"
   },
   "dependencies": {
-    "@clerk/nextjs": "^6",
     "@phosphor-icons/react": "^2.1.10",
-    "convex": "^1.17.4",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "next": "16.2.9",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "recharts": "^3.8.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.3.15",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

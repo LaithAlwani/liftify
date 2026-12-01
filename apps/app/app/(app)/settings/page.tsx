@@ -2,9 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useUser, useClerk, SignOutButton } from "@clerk/nextjs";
-import { useMutation, useQuery, useConvex } from "convex/react";
-import { api } from "@/convex/_generated/api";
 import {
   SignOut,
   TrashSimple,
@@ -22,6 +19,8 @@ import {
   Stepper,
   type SegmentOption,
 } from "@/components/ui/form-controls";
+import { api, useMutation, useQuery } from "@/lib/data";
+import { getSupabase } from "@/lib/supabase/client";
 
 // Shared style constants so the whole page is easy to re-theme in one place.
 // The card surface (radius + border + background) now comes from <Card>; these
@@ -92,10 +91,11 @@ export default function SettingsPage() {
   const me = useQuery(api.users.me, {});
   const setUnits = useMutation(api.users.setUnits);
   const setPrefs = useMutation(api.users.setPreferences);
-  const deleteData = useMutation(api.users.deleteAccount);
-  const convex = useConvex();
-  const { user } = useUser();
-  const { signOut } = useClerk();
+
+  async function signOutToSignIn() {
+    await getSupabase().auth.signOut();
+    router.replace("/sign-in");
+  }
 
   const [exporting, setExporting] = useState<"workouts" | "body" | null>(null);
 
@@ -147,10 +147,10 @@ export default function SettingsPage() {
     setDeleting(true);
     setDeleteError(null);
     try {
-      await deleteData({}); // wipe Convex data while still authenticated
-      const res = await fetch("/api/delete-account", { method: "POST" });
-      if (!res.ok) throw new Error("Could not delete your account.");
-      await signOut({ redirectUrl: "/sign-in" }); // removes Clerk session
+      // Deleting the auth user cascades to every row the user owns.
+      const response = await fetch("/api/delete-account", { method: "POST" });
+      if (!response.ok) throw new Error("Could not delete your account.");
+      await signOutToSignIn();
     } catch (e) {
       setDeleteError(e instanceof Error ? e.message : "Could not delete account.");
       setDeleting(false);
@@ -162,7 +162,7 @@ export default function SettingsPage() {
   async function exportWorkouts() {
     setExporting("workouts");
     try {
-      const ws = await convex.query(api.workouts.listAllForExport, {});
+      const ws = await api.workouts.listAllForExport();
       const rows: (string | number)[][] = [
         ["date", "workout", "exercise", "set", "reps", "weight", "unit"],
       ];
@@ -183,7 +183,7 @@ export default function SettingsPage() {
   async function exportBody() {
     setExporting("body");
     try {
-      const es = await convex.query(api.bodyEntries.listAllForExport, {});
+      const es = await api.bodyEntries.listAllForExport();
       const rows: (string | number)[][] = [
         ["date", "weight", "unit", "waist", "chest", "arms", "hips", "thighs", "notes"],
       ];
@@ -211,11 +211,8 @@ export default function SettingsPage() {
   // flash their defaults before the saved values arrive.
   if (!me) return <SettingsSkeleton />;
 
-  const name =
-    [me.firstName, me.lastName].filter(Boolean).join(" ") ||
-    user?.fullName ||
-    "—";
-  const email = me.email || user?.primaryEmailAddress?.emailAddress || "—";
+  const name = [me.firstName, me.lastName].filter(Boolean).join(" ") || "—";
+  const email = me.email || "—";
 
   return (
     <div className="container-page flex max-w-2xl flex-col gap-4 py-8">
@@ -329,12 +326,10 @@ export default function SettingsPage() {
             <dd className="truncate font-semibold">{email}</dd>
           </div>
         </dl>
-        <SignOutButton redirectUrl="/sign-in">
-          <Button variant="secondary" className="self-start">
-            <SignOut weight="bold" className="size-4" />
-            Sign out
-          </Button>
-        </SignOutButton>
+        <Button variant="secondary" className="self-start" onClick={signOutToSignIn}>
+          <SignOut weight="bold" className="size-4" />
+          Sign out
+        </Button>
       </Card>
 
       {/* Danger zone */}

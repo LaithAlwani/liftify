@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { House, SquaresFour, MagnifyingGlass } from "@phosphor-icons/react";
 import { MUSCLE_FILTERS } from "@/lib/exercise-filters";
-import { LIMITS } from "@/convex/limits";
+import { LIMITS } from "@/lib/limits";
 
 const searchInputStyles =
   "h-12 w-full rounded-full border border-border bg-background pl-10 pr-4 text-base text-foreground placeholder:text-dim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";

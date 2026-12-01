@@ -1,7 +1,19 @@
 import { GoogleLogo } from "@phosphor-icons/react";
+import { getSupabase } from "@/lib/supabase/client";
 
-// "Continue with Google" button. Each auth page passes its own handler because
-// sign-in and sign-up start the OAuth flow from different Clerk objects.
+/**
+ * Sends the browser to Google. Google returns to /auth/callback, which finishes
+ * the sign-in (new Google users get an account automatically) and opens the app.
+ * Returns an error message if the redirect couldn't start.
+ */
+export async function startGoogleSignIn(): Promise<string | null> {
+  const { error } = await getSupabase().auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${window.location.origin}/auth/callback` },
+  });
+  return error ? error.message : null;
+}
+
 export function GoogleButton({
   label,
   onClick,
